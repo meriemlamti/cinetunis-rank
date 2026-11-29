@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CinéTunis Rank – Maquette accueil</title>
+<style>
+  /* ===== Charte graphique CinéTunis Rank =====
+     Fond sombre, accent doré (jasmin / soleil), rouge tunisien pour les classements.
+     Pour mettre une vraie image de fond : placer un fichier img/hero.jpg à côté de ce fichier. */
+  :root {
+    --fond: #0d0d0f;
+    --fond-carte: #1a1a1f;
+    --texte: #f2f2f2;
+    --texte-doux: #a8a8b3;
+    --accent: #e8b04b;
+    --rouge: #c8102e;
+    --rayon: 6px;
+    --police-titre: Georgia, "Times New Roman", serif;
+    --police: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--fond); color: var(--texte); font-family: var(--police); overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ----- Barre de navigation ----- */
+  .nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 10;
+    display: flex; align-items: center; gap: 32px;
+    padding: 18px 4%;
+    background: linear-gradient(to bottom, rgba(0,0,0,.85), transparent);
+    transition: background .3s;
+  }
+  .nav.opaque { background: var(--fond); }
+  .logo { font-family: var(--police-titre); font-size: 28px; font-weight: bold; color: var(--accent); letter-spacing: 1px; }
+  .logo span { color: var(--texte); }
+  .nav ul { display: flex; gap: 22px; list-style: none; font-size: 15px; }
+  .nav ul a { color: var(--texte-doux); transition: color .2s; }
+  .nav ul a:hover, .nav ul a.actif { color: var(--texte); font-weight: 600; }
+  .nav .droite { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+  .recherche {
+    background: rgba(0,0,0,.6); border: 1px solid #555; color: var(--texte);
+    padding: 7px 12px; border-radius: var(--rayon); width: 220px; font-size: 14px;
+  }
+  .btn-connexion { background: var(--accent); color: #111; padding: 7px 16px; border-radius: var(--rayon); font-weight: 600; font-size: 14px; }
+
+  /* ----- Bannière (hero) avec image de fond ----- */
+  .hero {
+    position: relative; height: 88vh; min-height: 520px;
+    display: flex; align-items: center; padding: 0 4%;
+    background:
+      url("https://image.tmdb.org/t/p/w1280/k7bPM2CFFpJfGgSmY1B9EG9xmnI.jpg") center / cover no-repeat,
+      radial-gradient(ellipse at 70% 30%, #6b3a1f 0%, transparent 55%),
+      radial-gradient(ellipse at 20% 80%, #1f3a5c 0%, transparent 60%),
+      linear-gradient(135deg, #2a1810, #0d0d0f 70%);
+  }
+  .hero::after { /* dégradé pour que le texte reste lisible et que le bas se fonde dans la page */
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(to right, rgba(13,13,15,.95) 0%, rgba(13,13,15,.55) 45%, transparent 75%),
+      linear-gradient(to top, var(--fond) 0%, transparent 30%);
+  }
+  .hero-contenu { position: relative; z-index: 1; max-width: 560px; }
+  .badge { display: inline-block; font-size: 13px; letter-spacing: 3px; color: var(--accent); font-weight: 700; margin-bottom: 14px; }
+  .hero h1 { font-family: var(--police-titre); font-size: clamp(40px, 6vw, 72px); line-height: 1.05; margin-bottom: 14px; }
+  .meta { display: flex; gap: 14px; align-items: center; color: var(--texte-doux); font-size: 15px; margin-bottom: 16px; }
+  .meta .note { color: var(--accent); font-weight: 700; }
+  .meta .rang { background: var(--rouge); color: #fff; padding: 2px 8px; border-radius: 3px; font-weight: 700; font-size: 13px; }
+  .hero p { font-size: 17px; line-height: 1.5; color: #ddd; margin-bottom: 26px; }
+  .actions { display: flex; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 26px; border-radius: var(--rayon); font-size: 16px; font-weight: 600; cursor: pointer; border: none; }
+  .btn-principal { background: var(--texte); color: #111; }
+  .btn-secondaire { background: rgba(120,120,130,.45); color: var(--texte); }
+  .btn:hover { opacity: .85; }
+
+  /* ----- Rangées de cartes ----- */
+  main { position: relative; z-index: 2; margin-top: -110px; padding-bottom: 60px; }
+  .rangee { margin-bottom: 38px; }
+  .rangee h2 { font-size: 21px; font-weight: 600; padding: 0 4%; margin-bottom: 12px; display: flex; align-items: baseline; gap: 12px; }
+  .rangee h2 a { font-size: 13px; color: var(--accent); opacity: 0; transition: opacity .2s; }
+  .rangee:hover h2 a { opacity: 1; }
+  .piste-conteneur { position: relative; }
+  .piste {
+    display: flex; gap: 10px; overflow-x: auto; scroll-behavior: smooth;
+    padding: 18px 4% 28px; scrollbar-width: none;
+  }
+  .piste::-webkit-scrollbar { display: none; }
+  .fleche {
+    position: absolute; top: 18px; bottom: 28px; width: 4%; z-index: 3;
+    background: rgba(0,0,0,.55); border: none; color: #fff; font-size: 34px; cursor: pointer;
+    opacity: 0; transition: opacity .2s;
+  }
+  .piste-conteneur:hover .fleche { opacity: 1; }
+  .fleche.g { left: 0; } .fleche.d { right: 0; }
+
+  .carte {
+    flex: 0 0 auto; width: 200px; aspect-ratio: 2 / 3; border-radius: var(--rayon);
+    position: relative; overflow: hidden; cursor: pointer;
+    transition: transform .25s, box-shadow .25s;
+    background-size: cover; background-position: center;
+  }
+  .carte:hover { transform: scale(1.08); z-index: 4; box-shadow: 0 10px 30px rgba(0,0,0,.7); }
+  .carte .titre-affiche { /* titre affiché tant qu'il n'y a pas d'affiche */
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 14px; text-align: center; font-family: var(--police-titre); font-size: 22px; font-weight: bold;
+    text-shadow: 0 2px 8px rgba(0,0,0,.6);
+  }
+  .carte .type { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,.6); padding: 3px 7px; border-radius: 3px; letter-spacing: 1px; }
+  .carte .infos {
+    position: absolute; inset: auto 0 0 0; padding: 30px 10px 10px;
+    background: linear-gradient(to top, rgba(0,0,0,.95), transparent);
+    opacity: 0; transition: opacity .25s; font-size: 13px;
+  }
+  .carte:hover .infos { opacity: 1; }
+  .infos .ligne1 { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .infos .etoiles { color: var(--accent); }
+  .infos .boutons { display: flex; gap: 6px; margin-top: 8px; }
+  .infos .rond { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #ccc; background: rgba(0,0,0,.5); color: #fff; display: grid; place-items: center; font-size: 15px; }
+
+  /* Top 10 : grand chiffre à gauche de l'affiche */
+  .top10 .piste { gap: 28px; }
+  .top10 .element { flex: 0 0 auto; display: flex; align-items: flex-end; }
+  .top10 .chiffre {
+    font-family: var(--police-titre); font-weight: 900; font-size: 170px; line-height: .72;
+    color: var(--fond); -webkit-text-stroke: 3px #777; margin-right: -14px; letter-spacing: -8px;
+  }
+  .top10 .carte { width: 150px; }
+
+  footer { padding: 30px 4%; color: var(--texte-doux); font-size: 13px; border-top: 1px solid #222; }
+
+  @media (max-width: 760px) {
+    .nav ul, .recherche { display: none; }
+    .carte { width: 140px; }
+    .top10 .chiffre { font-size: 130px; }
+    .top10 .carte { width: 110px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <a href="#" class="logo">Ciné<span>Tunis</span></a>
+  <ul>
+    <li><a href="#" class="actif">Accueil</a></li>
+    <li><a href="#">Films</a></li>
+    <li><a href="#">Séries</a></li>
+    <li><a href="#">Classement</a></li>
+    <li><a href="#">Ma liste</a></li>
+  </ul>
+  <div class="droite">
+    <input class="recherche" type="search" placeholder="Titre, réalisateur, acteur…">
+    <a href="#" class="btn-connexion">Se connecter</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-contenu">
+    <div class="badge">N°1 DU CLASSEMENT · FILM</div>
+    <h1>Les Filles d'Olfa</h1>
+    <div class="meta">
+      <span class="note">★ 4,8</span>
+      <span>2023</span>
+      <span>Documentaire</span>
+      <span>1h50</span>
+      <span class="rang">TOP 10</span>
+    </div>
+    <p>Kaouther Ben Hania mêle fiction et documentaire pour raconter l'histoire d'Olfa et de ses quatre filles.</p>
+    <div class="actions">
+      <a href="#" class="btn btn-principal">ⓘ Voir la fiche</a>
+      <a href="#" class="btn btn-secondaire">＋ Ma liste</a>
+    </div>
+  </div>
+</header>
+
+<main id="rangees"></main>
+
+<footer>CinéTunis Rank · Projet Angular · Maquette (notes fictives). Affiches et images : <a href="https://www.themoviedb.org" style="color:var(--accent)">The Movie Database (TMDB)</a>. Ce projet n'est ni approuvé ni certifié par TMDB.</footer>
+
+<script>
+  // Données de démonstration (dans l'application Angular, elles viendront de l'API).
+  // Pour une affiche : ajouter img: "img/nom-fichier.jpg" à l'œuvre.
+  const oeuvres = {
+    top10: [
+      { titre: "Les Filles d'Olfa", type: "FILM", annee: 2023, note: 4.8 },
+      { titre: "Nouba", type: "SÉRIE", annee: 2019, note: 4.7 },
+      { titre: "L'Homme qui a vendu sa peau", type: "FILM", annee: 2020, note: 4.6 },
+      { titre: "Choufli Hal", type: "SÉRIE", annee: 2005, note: 4.6 },
+      { titre: "Hedi", type: "FILM", annee: 2016, note: 4.4 },
+      { titre: "Awled Moufida", type: "SÉRIE", annee: 2015, note: 4.3 },
+      { titre: "Halfaouine", type: "FILM", annee: 1990, note: 4.3 },
+      { titre: "Harga", type: "SÉRIE", annee: 2021, note: 4.2 },
+      { titre: "Dachra", type: "FILM", annee: 2018, note: 4.1 },
+      { titre: "Maktoub", type: "SÉRIE", annee: 2008, note: 4.0 }
+    ],
+    rangees: [
+      { nom: "Séries du Ramadan", items: [
+        { titre: "Nouba", type: "SÉRIE", annee: 2019, note: 4.7 },
+        { titre: "Harga", type: "SÉRIE", annee: 2021, note: 4.2 },
+        { titre: "Awled Moufida", type: "SÉRIE", annee: 2015, note: 4.3 },
+        { titre: "Maktoub", type: "SÉRIE", annee: 2008, note: 4.0 },
+        { titre: "Choufli Hal", type: "SÉRIE", annee: 2005, note: 4.6 },
+        { titre: "Nsibti Laaziza", type: "SÉRIE", annee: 2010, note: 3.9 }
+      ]},
+      { nom: "Films d'auteur", items: [
+        { titre: "Les Silences du palais", type: "FILM", annee: 1994, note: 4.5 },
+        { titre: "Halfaouine", type: "FILM", annee: 1990, note: 4.3 },
+        { titre: "Hedi", type: "FILM", annee: 2016, note: 4.4 },
+        { titre: "À peine j'ouvre les yeux", type: "FILM", annee: 2015, note: 4.2 },
+        { titre: "La Belle et la Meute", type: "FILM", annee: 2017, note: 4.1 },
+        { titre: "Making Of", type: "FILM", annee: 2006, note: 4.0 }
+      ]},
+      { nom: "Les mieux notés de Kaouther Ben Hania", items: [
+        { titre: "Les Filles d'Olfa", type: "FILM", annee: 2023, note: 4.8 },
+        { titre: "L'Homme qui a vendu sa peau", type: "FILM", annee: 2020, note: 4.6 },
+        { titre: "La Belle et la Meute", type: "FILM", annee: 2017, note: 4.1 }
+      ]},
+      { nom: "Frissons et thrillers", items: [
+        { titre: "Dachra", type: "FILM", annee: 2018, note: 4.1 },
+        { titre: "Harga", type: "SÉRIE", annee: 2021, note: 4.2 },
+        { titre: "Making Of", type: "FILM", annee: 2006, note: 4.0 }
+      ]}
+    ]
+  };
+
+  // Affiches : URL des images hébergées par TMDB (themoviedb.org), rien n'est copié dans le dépôt.
+  // Dans l'application, ces URL seront enregistrées dans le champ afficheUrl de chaque œuvre.
+  const TMDB = "https://image.tmdb.org/t/p/w342/";
+  const affiches = {
+    "Les Filles d'Olfa": "pEP7n1xxaDTlRIz2dk1VG4XnaVq.jpg",
+    "L'Homme qui a vendu sa peau": "z1SqaUSnqyErW9LODLlRDkmhMkh.jpg",
+    "Hedi": "iHpLjUjuvgok2wrlRsUjnuIMyT8.jpg",
+    "Halfaouine": "9Jh9fEn9OqS4RKPOZbWYKLfFGvB.jpg",
+    "Dachra": "s6PH8SoCFMbZ4DO9yWYPwqDg70b.jpg",
+    "Les Silences du palais": "c8QQRaI3k3LNUqYKmlKldhLpgYK.jpg",
+    "À peine j'ouvre les yeux": "e2sfvGphob8sw46CgwIr2jvzCOr.jpg",
+    "La Belle et la Meute": "fTCDcLtRUp2BRSwHbyevWKb0XqE.jpg",
+    "Nouba": "euokggH1OLwjLG5EhoqyZvx0h7x.jpg",
+    "Choufli Hal": "d4gDRtKMb4IUnLamU7P2hJiw50s.jpg",
+    "Awled Moufida": "3EJMPCrz3JUTZRVoJ1ZhtlJJ7F1.jpg",
+    "Harga": "cB7PX8b38epzxzZTZCAYX6xtvTh.jpg",
+    "Maktoub": "giqoluvTTTy5A2h9mGiMTUMsSZr.jpg",
+    "Nsibti Laaziza": "plbnc0pDpd7a9GpoETOaBIYksr1.jpg"
+    // "Making Of" : pas d'affiche trouvée sur TMDB, la carte garde son dégradé.
+  };
+  Object.values(oeuvres).flat().flatMap(x => x.items || [x])
+    .forEach(o => { if (!o.img && affiches[o.titre]) o.img = TMDB + affiches[o.titre]; });
+
+  // Couleurs d'affiche de secours, choisies à partir du titre (toujours la même pour un titre).
+  const palettes = [
+    ["#7a2e1d", "#1a0e0a"], ["#1d4e7a", "#0a121a"], ["#6b5a1d", "#16130a"],
+    ["#4a1d7a", "#110a1a"], ["#1d7a5a", "#0a1a14"], ["#7a1d4a", "#1a0a11"]
+  ];
+  const couleur = t => palettes[[...t].reduce((s, c) => s + c.charCodeAt(0), 0) % palettes.length];
+  const etoiles = n => "★".repeat(Math.floor(n)) + (n % 1 >= 0.5 ? "½" : "");
+
+  function carte(o) {
+    const [c1, c2] = couleur(o.titre);
+    const fond = o.img ? `url('${o.img}')` : `linear-gradient(160deg, ${c1}, ${c2})`;
+    return `
+      <article class="carte" style="background-image:${fond}">
+        <span class="type">${o.type}</span>
+        ${o.img ? "" : `<div class="titre-affiche">${o.titre}</div>`}
+        <div class="infos">
+          <div class="ligne1"><strong>${o.titre}</strong></div>
+          <div class="ligne1"><span class="etoiles">${etoiles(o.note)}</span><span>${o.annee}</span></div>
+          <div class="boutons"><span class="rond">＋</span><span class="rond">ⓘ</span></div>
+        </div>
+      </article>`;
+  }
+
+  function rangee(titre, contenu, classe = "") {
+    return `
+      <section class="rangee ${classe}">
+        <h2>${titre} <a href="#">Tout voir ›</a></h2>
+        <div class="piste-conteneur">
+          <button class="fleche g" aria-label="Précédent">‹</button>
+          <div class="piste">${contenu}</div>
+          <button class="fleche d" aria-label="Suivant">›</button>
+        </div>
+      </section>`;
+  }
+
+  const top10 = oeuvres.top10.map((o, i) =>
+    `<div class="element"><span class="chiffre">${i + 1}</span>${carte(o)}</div>`).join("");
+
+  document.getElementById("rangees").innerHTML =
+    rangee("Top 10 en Tunisie cette semaine", top10, "top10") +
+    oeuvres.rangees.map(r => rangee(r.nom, r.items.map(carte).join(""))).join("");
+
+  // Flèches de défilement
+  document.querySelectorAll(".piste-conteneur").forEach(pc => {
+    const piste = pc.querySelector(".piste");
+    pc.querySelector(".g").onclick = () => piste.scrollBy({ left: -piste.clientWidth * 0.8 });
+    pc.querySelector(".d").onclick = () => piste.scrollBy({ left: piste.clientWidth * 0.8 });
+  });
+
+  // La barre de navigation devient opaque quand on défile
+  addEventListener("scroll", () => document.getElementById("nav").classList.toggle("opaque", scrollY > 60));
+</script>
+</body>
+</html>

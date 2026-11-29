@@ -78,4 +78,6 @@ cinetunis-rank/
 
 ## Sources externes
 
-_À compléter au fil du projet (bibliothèques, tutoriels, sources des données sur les œuvres)._
+- Affiches et images des œuvres : [The Movie Database (TMDB)](https://www.themoviedb.org). Les images sont affichées par lien, elles ne sont pas stockées dans le dépôt. Ce projet n'est ni approuvé ni certifié par TMDB.
+
+_À compléter au fil du projet (bibliothèques, tutoriels)._
