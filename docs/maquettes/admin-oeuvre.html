@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CinéTunis Rank – Maquette admin : ajouter une œuvre</title>
+<style>
+  /* Même charte graphique que accueil.html */
+  :root {
+    --fond: #0d0d0f;
+    --fond-carte: #1a1a1f;
+    --fond-champ: #111114;
+    --bord: #2a2a31;
+    --texte: #f2f2f2;
+    --texte-doux: #a8a8b3;
+    --accent: #e8b04b;
+    --rouge: #c8102e;
+    --erreur: #ff6b6b;
+    --vert: #3fae6a;
+    --rayon: 6px;
+    --police-titre: Georgia, "Times New Roman", serif;
+    --police: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--fond); color: var(--texte); font-family: var(--police); }
+  a { color: inherit; text-decoration: none; }
+
+  /* ----- Navigation ----- */
+  .nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 32px; padding: 18px 4%; background: var(--fond); border-bottom: 1px solid #1c1c22; }
+  .logo { font-family: var(--police-titre); font-size: 28px; font-weight: bold; color: var(--accent); letter-spacing: 1px; }
+  .logo span { color: var(--texte); }
+  .nav ul { display: flex; gap: 22px; list-style: none; font-size: 15px; }
+  .nav ul a { color: var(--texte-doux); } .nav ul a:hover { color: var(--texte); }
+  .nav .droite { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 14px; }
+  .badge-admin { background: var(--rouge); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 3px; letter-spacing: 1px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #111; display: grid; place-items: center; font-weight: 700; }
+
+  /* ----- Mise en page admin ----- */
+  .admin { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 71px); }
+  .menu-admin { border-right: 1px solid #1c1c22; padding: 28px 16px; }
+  .menu-admin h4 { font-size: 12px; letter-spacing: 2px; color: var(--texte-doux); margin: 0 10px 12px; }
+  .menu-admin a { display: flex; justify-content: space-between; padding: 10px 12px; border-radius: var(--rayon); color: var(--texte-doux); font-size: 15px; margin-bottom: 4px; }
+  .menu-admin a:hover { background: var(--fond-carte); color: var(--texte); }
+  .menu-admin a.actif { background: var(--fond-carte); color: var(--accent); font-weight: 600; }
+  .menu-admin a span { font-size: 12px; background: #2a2a31; padding: 1px 8px; border-radius: 10px; color: var(--texte-doux); }
+
+  .contenu { padding: 28px 4% 60px; max-width: 1150px; }
+  .fil { font-size: 13px; color: var(--texte-doux); margin-bottom: 8px; }
+  .fil a:hover { color: var(--accent); }
+  h1 { font-family: var(--police-titre); font-size: 34px; margin-bottom: 6px; }
+  .intro { color: var(--texte-doux); margin-bottom: 26px; }
+
+  .grille { display: grid; grid-template-columns: 1fr 260px; gap: 30px; align-items: start; }
+  fieldset { border: 1px solid var(--bord); background: var(--fond-carte); border-radius: 10px; padding: 22px 24px 8px; margin-bottom: 20px; }
+  legend { padding: 0 8px; font-weight: 600; font-size: 15px; color: var(--accent); }
+  .ligne { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .champ { margin-bottom: 16px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  label .requis { color: var(--accent); }
+  input[type=text], input[type=number], input[type=url], select, textarea {
+    width: 100%; background: var(--fond-champ); color: var(--texte); border: 1px solid #3a3a42;
+    border-radius: var(--rayon); padding: 10px 12px; font: inherit; font-size: 14px;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  .touche.invalide { border-color: var(--erreur); }
+  .touche.valide { border-color: var(--vert); }
+  .message { font-size: 12px; min-height: 16px; margin-top: 5px; display: flex; justify-content: space-between; color: var(--texte-doux); }
+  .message .err { color: var(--erreur); }
+  .aide { font-size: 12px; color: var(--texte-doux); margin-top: 5px; }
+
+  /* Choix du type */
+  .types { display: flex; gap: 12px; }
+  .types label { flex: 1; display: flex; align-items: center; gap: 10px; border: 1px solid #3a3a42; background: var(--fond-champ); border-radius: var(--rayon); padding: 12px 14px; cursor: pointer; font-weight: 600; margin: 0; }
+  .types input { accent-color: var(--accent); }
+  .types label:has(input:checked) { border-color: var(--accent); background: rgba(232,176,75,.08); }
+
+  /* Acteurs */
+  .puces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .puce { display: inline-flex; align-items: center; gap: 8px; background: #2a2a31; padding: 5px 6px 5px 12px; border-radius: 20px; font-size: 13px; }
+  .puce em { color: var(--texte-doux); font-style: normal; }
+  .puce button { background: #3a3a42; border: none; color: var(--texte); width: 20px; height: 20px; border-radius: 50%; cursor: pointer; font-size: 12px; }
+  .ajout-acteur { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; }
+
+  /* Aperçu */
+  .apercu { position: sticky; top: 92px; }
+  .apercu h3 { font-size: 14px; color: var(--texte-doux); margin-bottom: 10px; font-weight: 600; }
+  .carte { width: 100%; aspect-ratio: 2 / 3; border-radius: 8px; background: linear-gradient(160deg, #3a3a42, #16161a) center / cover; position: relative; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+  .carte .type { position: absolute; top: 10px; left: 10px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,.65); padding: 3px 7px; border-radius: 3px; }
+  .carte .titre-vide { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; font-family: var(--police-titre); font-size: 22px; font-weight: bold; color: #ddd; }
+  .apercu .infos { margin-top: 12px; font-size: 14px; color: var(--texte-doux); line-height: 1.5; }
+  .apercu .infos strong { color: var(--texte); display: block; font-size: 16px; }
+
+  /* Résumé des erreurs + boutons */
+  .resume { border: 1px solid var(--erreur); background: rgba(255,107,107,.08); color: var(--erreur); border-radius: var(--rayon); padding: 12px 16px; font-size: 14px; margin-bottom: 16px; display: none; }
+  .resume ul { margin: 6px 0 0 18px; }
+  .boutons { display: flex; justify-content: flex-end; gap: 12px; }
+  .btn { padding: 11px 26px; border-radius: var(--rayon); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: none; }
+  .btn-principal { background: var(--accent); color: #111; }
+  .btn-secondaire { background: #2a2a31; color: var(--texte); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .toast { position: fixed; bottom: 26px; right: 26px; background: var(--vert); color: #fff; padding: 14px 20px; border-radius: 8px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.5); transform: translateY(120px); transition: transform .3s; }
+  .toast.visible { transform: none; }
+
+  [hidden] { display: none !important; }
+
+  @media (max-width: 900px) {
+    .nav ul { display: none; }
+    .admin { grid-template-columns: 1fr; }
+    .menu-admin { display: none; }
+    .grille, .ligne, .ajout-acteur { grid-template-columns: 1fr; }
+    .apercu { position: static; max-width: 220px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="accueil.html" class="logo">Ciné<span>Tunis</span></a>
+  <ul>
+    <li><a href="accueil.html">Accueil</a></li>
+    <li><a href="classement.html">Classement</a></li>
+  </ul>
+  <div class="droite"><span class="badge-admin">ADMIN</span><div class="avatar">M</div></div>
+</nav>
+
+<div class="admin">
+  <aside class="menu-admin">
+    <h4>ADMINISTRATION</h4>
+    <a href="#" class="actif">Œuvres <span>15</span></a>
+    <a href="#">Personnes <span>32</span></a>
+    <a href="#">Avis <span>1 842</span></a>
+  </aside>
+
+  <!-- Route Angular : /admin/oeuvres/nouveau (protégée par authGuard + adminGuard) -->
+  <main class="contenu">
+    <div class="fil"><a href="#">Administration</a> › <a href="#">Œuvres</a> › Nouvelle œuvre</div>
+    <h1>Ajouter une œuvre</h1>
+    <p class="intro">Les champs marqués <span style="color:var(--accent)">*</span> sont obligatoires.</p>
+
+    <div class="grille">
+      <form id="form" novalidate>
+
+        <fieldset>
+          <legend>Informations principales</legend>
+
+          <div class="champ">
+            <label>Type <span class="requis">*</span></label>
+            <div class="types">
+              <label><input type="radio" name="type" value="FILM" checked> 🎬 Film</label>
+              <label><input type="radio" name="type" value="SERIE"> 📺 Série</label>
+            </div>
+          </div>
+
+          <div class="champ">
+            <label for="titre">Titre <span class="requis">*</span></label>
+            <input type="text" id="titre" maxlength="150" placeholder="Ex. : Les Silences du palais">
+            <div class="message"><span class="err" data-pour="titre"></span><span id="cpt-titre">0 / 150</span></div>
+          </div>
+
+          <div class="ligne">
+            <div class="champ">
+              <label for="annee">Année de sortie <span class="requis">*</span></label>
+              <input type="number" id="annee" placeholder="Ex. : 1994">
+              <div class="message"><span class="err" data-pour="annee"></span></div>
+            </div>
+            <div class="champ">
+              <label for="genre">Genre <span class="requis">*</span></label>
+              <select id="genre">
+                <option value="">Choisir un genre</option>
+                <option>Drame</option><option>Comédie</option><option>Historique</option>
+                <option>Documentaire</option><option>Thriller</option><option>Romance</option><option>Autre</option>
+              </select>
+              <div class="message"><span class="err" data-pour="genre"></span></div>
+            </div>
+          </div>
+
+          <!-- Validateur de groupe dureeOuEpisodesValidator : un seul de ces champs selon le type -->
+          <div class="ligne">
+            <div class="champ" id="bloc-duree">
+              <label for="duree">Durée (minutes) <span class="requis">*</span></label>
+              <input type="number" id="duree" placeholder="Ex. : 107">
+              <div class="message"><span class="err" data-pour="duree"></span><span id="duree-lisible"></span></div>
+            </div>
+            <div class="champ" id="bloc-episodes" hidden>
+              <label for="episodes">Nombre d'épisodes <span class="requis">*</span></label>
+              <input type="number" id="episodes" placeholder="Ex. : 30">
+              <div class="message"><span class="err" data-pour="episodes"></span></div>
+            </div>
+          </div>
+
+          <div class="champ">
+            <label for="synopsis">Synopsis <span class="requis">*</span></label>
+            <textarea id="synopsis" maxlength="2000" placeholder="Résumé de l'œuvre, sans dévoiler la fin."></textarea>
+            <div class="message"><span class="err" data-pour="synopsis"></span><span id="cpt-synopsis">0 / 2000</span></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Équipe</legend>
+          <div class="champ">
+            <label for="realisateur">Réalisateur ou réalisatrice <span class="requis">*</span></label>
+            <select id="realisateur">
+              <option value="">Choisir une personne</option>
+              <option>Kaouther Ben Hania</option><option>Moufida Tlatli</option><option>Férid Boughedir</option>
+              <option>Nouri Bouzid</option><option>Leyla Bouzid</option><option>Mohamed Ben Attia</option>
+              <option>Abdelhamid Bouchnak</option><option>Sami Fehri</option><option>Lassaad Oueslati</option>
+            </select>
+            <div class="message"><span class="err" data-pour="realisateur"></span></div>
+            <div class="aide">Personne absente de la liste ? <a href="#" style="color:var(--accent)">Créer une personne</a></div>
+          </div>
+
+          <div class="champ">
+            <label>Acteurs et actrices</label>
+            <div class="ajout-acteur">
+              <select id="acteur">
+                <option value="">Choisir un acteur</option>
+                <option>Hend Sabry</option><option>Majd Mastoura</option><option>Ahmed Hafiane</option>
+                <option>Dhafer L'Abidine</option><option>Mariem Ben Hussein</option><option>Mohamed Ali Ben Jemaa</option>
+              </select>
+              <input type="text" id="personnage" placeholder="Rôle (personnage)">
+              <button type="button" class="btn btn-secondaire" id="ajouter-acteur">Ajouter</button>
+            </div>
+            <div class="puces" id="puces"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Affiche</legend>
+          <div class="champ">
+            <label for="affiche">URL de l'affiche</label>
+            <input type="url" id="affiche" placeholder="https://image.tmdb.org/t/p/w342/....jpg">
+            <div class="message"><span class="err" data-pour="affiche"></span></div>
+            <div class="aide">Facultatif. Exemple à coller : https://image.tmdb.org/t/p/w342/c8QQRaI3k3LNUqYKmlKldhLpgYK.jpg</div>
+          </div>
+        </fieldset>
+
+        <div class="resume" id="resume"></div>
+        <div class="boutons">
+          <a href="#" class="btn btn-secondaire">Annuler</a>
+          <button type="submit" class="btn btn-principal" id="enregistrer">Enregistrer l'œuvre</button>
+        </div>
+      </form>
+
+      <aside class="apercu">
+        <h3>APERÇU DE LA CARTE</h3>
+        <div class="carte" id="carte"><span class="type" id="apercu-type">FILM</span><div class="titre-vide" id="apercu-titre">Titre de l'œuvre</div></div>
+        <div class="infos"><strong id="apercu-nom">—</strong><span id="apercu-details"></span></div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast">✓ Œuvre enregistrée</div>
+
+<script>
+  // Cette maquette imite le futur formulaire réactif Angular (FormGroup) et ses validateurs.
+  const $ = id => document.getElementById(id);
+  const ANNEE_ACTUELLE = new Date().getFullYear();
+  const type = () => document.querySelector("input[name=type]:checked").value;
+  const touches = new Set();   // équivalent de control.touched
+
+  // ----- Validateurs (mêmes règles que le cahier des charges) -----
+  const regles = {
+    titre: v => !v.trim() ? "Le titre est obligatoire." : v.trim().length < 2 ? "2 caractères minimum." : "",
+    // Validateur personnalisé anneeValideValidator
+    annee: v => !v ? "L'année est obligatoire." : (+v < 1920 || +v > ANNEE_ACTUELLE) ? `L'année doit être entre 1920 et ${ANNEE_ACTUELLE}.` : "",
+    genre: v => !v ? "Choisissez un genre." : "",
+    // Validateur de groupe dureeOuEpisodesValidator
+    duree: v => type() !== "FILM" ? "" : !v ? "La durée est obligatoire pour un film." : (+v < 1 || +v > 600) ? "Entre 1 et 600 minutes." : "",
+    episodes: v => type() !== "SERIE" ? "" : !v ? "Le nombre d'épisodes est obligatoire pour une série." : (+v < 1) ? "Au moins 1 épisode." : "",
+    synopsis: v => !v.trim() ? "Le synopsis est obligatoire." : v.trim().length < 20 ? `20 caractères minimum (encore ${20 - v.trim().length}).` : "",
+    realisateur: v => !v ? "Choisissez le réalisateur ou la réalisatrice." : "",
+    affiche: v => v && !/^https?:\/\/\S+\.(jpg|jpeg|png|webp)$/i.test(v) ? "L'URL doit commencer par http(s) et finir par .jpg, .png ou .webp." : ""
+  };
+
+  function erreurs() {
+    return Object.fromEntries(Object.keys(regles).map(c => [c, regles[c]($(c).value)]));
+  }
+
+  function rafraichir() {
+    const e = erreurs();
+    for (const c in regles) {
+      const msg = touches.has(c) ? e[c] : "";
+      document.querySelector(`[data-pour="${c}"]`).textContent = msg;
+      $(c).classList.toggle("touche", touches.has(c));
+      $(c).classList.toggle("invalide", touches.has(c) && !!e[c]);
+      $(c).classList.toggle("valide", touches.has(c) && !e[c] && !!$(c).value);
+    }
+    // Compteurs et aides
+    $("cpt-titre").textContent = `${$("titre").value.length} / 150`;
+    $("cpt-synopsis").textContent = `${$("synopsis").value.length} / 2000`;
+    const d = +$("duree").value;
+    $("duree-lisible").textContent = d > 0 ? `= ${Math.floor(d / 60)}h${String(d % 60).padStart(2, "0")}` : "";  // futur pipe duree
+    // Aperçu
+    const t = $("titre").value.trim();
+    $("apercu-titre").textContent = t || "Titre de l'œuvre";
+    $("apercu-type").textContent = type() === "FILM" ? "FILM" : "SÉRIE";
+    $("apercu-nom").textContent = t || "—";
+    $("apercu-details").textContent = [$("annee").value, $("genre").value, type() === "FILM" ? (d ? `${Math.floor(d / 60)}h${String(d % 60).padStart(2, "0")}` : "") : ($("episodes").value ? `${$("episodes").value} épisodes` : "")].filter(Boolean).join(" · ");
+    const url = $("affiche").value;
+    const ok = url && !e.affiche;
+    $("carte").style.backgroundImage = ok ? `url('${url}')` : "";
+    $("apercu-titre").hidden = !!ok;
+    return e;
+  }
+
+  // Chaque champ devient « touché » quand on le quitte (comme Angular au blur)
+  Object.keys(regles).forEach(c => {
+    $(c).addEventListener("blur", () => { touches.add(c); rafraichir(); });
+    $(c).addEventListener("input", rafraichir);
+    $(c).addEventListener("change", () => { touches.add(c); rafraichir(); });
+  });
+
+  // Changer de type affiche le bon champ
+  document.querySelectorAll("input[name=type]").forEach(r => r.addEventListener("change", () => {
+    $("bloc-duree").hidden = type() !== "FILM";
+    $("bloc-episodes").hidden = type() !== "SERIE";
+    rafraichir();
+  }));
+
+  // Acteurs (FormArray dans Angular)
+  const acteurs = [];
+  function dessinerPuces() {
+    $("puces").innerHTML = acteurs.map((a, i) => `<span class="puce">${a.nom}${a.role ? ` <em>· ${a.role}</em>` : ""}<button type="button" data-i="${i}" aria-label="Retirer">✕</button></span>`).join("");
+  }
+  $("ajouter-acteur").onclick = () => {
+    const nom = $("acteur").value;
+    if (!nom || acteurs.some(a => a.nom === nom)) return;
+    acteurs.push({ nom, role: $("personnage").value.trim() });
+    $("acteur").value = ""; $("personnage").value = "";
+    dessinerPuces();
+  };
+  $("puces").onclick = e => { if (e.target.dataset.i) { acteurs.splice(+e.target.dataset.i, 1); dessinerPuces(); } };
+
+  // Envoi : tout marquer comme touché, afficher le résumé si erreurs (markAllAsTouched)
+  $("form").addEventListener("submit", ev => {
+    ev.preventDefault();
+    Object.keys(regles).forEach(c => touches.add(c));
+    const e = rafraichir();
+    const liste = Object.values(e).filter(Boolean);
+    $("resume").style.display = liste.length ? "block" : "none";
+    $("resume").innerHTML = `<strong>Le formulaire contient ${liste.length} erreur${liste.length > 1 ? "s" : ""} :</strong><ul>${liste.map(m => `<li>${m}</li>`).join("")}</ul>`;
+    if (!liste.length) {
+      $("toast").classList.add("visible");
+      setTimeout(() => $("toast").classList.remove("visible"), 2500);
+      // Dans l'application : POST /api/oeuvres puis redirection vers /admin/oeuvres
+    }
+  });
+
+  rafraichir();
+</script>
+</body>
+</html>
