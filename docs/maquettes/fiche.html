@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CinéTunis Rank – Maquette fiche œuvre</title>
+<style>
+  /* Même charte graphique que accueil.html */
+  :root {
+    --fond: #0d0d0f;
+    --fond-carte: #1a1a1f;
+    --bord: #2a2a31;
+    --texte: #f2f2f2;
+    --texte-doux: #a8a8b3;
+    --accent: #e8b04b;
+    --rouge: #c8102e;
+    --vert: #3fae6a;
+    --rayon: 6px;
+    --police-titre: Georgia, "Times New Roman", serif;
+    --police: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--fond); color: var(--texte); font-family: var(--police); }
+  a { color: inherit; text-decoration: none; }
+
+  /* ----- Navigation (identique à l'accueil) ----- */
+  .nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 10;
+    display: flex; align-items: center; gap: 32px; padding: 18px 4%;
+    background: linear-gradient(to bottom, rgba(0,0,0,.85), transparent); transition: background .3s;
+  }
+  .nav.opaque { background: var(--fond); }
+  .logo { font-family: var(--police-titre); font-size: 28px; font-weight: bold; color: var(--accent); letter-spacing: 1px; }
+  .logo span { color: var(--texte); }
+  .nav ul { display: flex; gap: 22px; list-style: none; font-size: 15px; }
+  .nav ul a { color: var(--texte-doux); } .nav ul a:hover { color: var(--texte); }
+  .nav .droite { margin-left: auto; }
+  .btn-connexion { background: var(--accent); color: #111; padding: 7px 16px; border-radius: var(--rayon); font-weight: 600; font-size: 14px; }
+
+  /* ----- En-tête avec image de fond ----- */
+  .entete {
+    position: relative; min-height: 78vh; display: flex; align-items: flex-end; padding: 120px 4% 50px;
+    background: url("https://image.tmdb.org/t/p/w1280/k7bPM2CFFpJfGgSmY1B9EG9xmnI.jpg") center 30% / cover no-repeat, #1a1210;
+  }
+  .entete::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(to right, rgba(13,13,15,.97) 0%, rgba(13,13,15,.75) 50%, rgba(13,13,15,.35) 100%),
+      linear-gradient(to top, var(--fond) 0%, transparent 40%);
+  }
+  .entete-contenu { position: relative; z-index: 1; display: flex; gap: 40px; align-items: flex-end; max-width: 1100px; }
+  .affiche { width: 230px; flex: 0 0 auto; border-radius: 8px; box-shadow: 0 16px 40px rgba(0,0,0,.7); }
+  .fil { font-size: 13px; color: var(--texte-doux); margin-bottom: 10px; }
+  .fil a:hover { color: var(--accent); }
+  .rang-badge { display: inline-block; background: var(--rouge); color: #fff; font-weight: 700; font-size: 13px; padding: 4px 10px; border-radius: 3px; letter-spacing: 1px; margin-bottom: 12px; }
+  h1 { font-family: var(--police-titre); font-size: clamp(36px, 5vw, 60px); line-height: 1.05; margin-bottom: 6px; }
+  .titre-original { color: var(--texte-doux); font-size: 18px; margin-bottom: 16px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: #ddd; font-size: 15px; margin-bottom: 18px; }
+  .meta .point { color: #666; }
+  .tag { border: 1px solid #666; padding: 2px 9px; border-radius: 3px; font-size: 13px; }
+  .synopsis { font-size: 17px; line-height: 1.55; color: #e4e4e4; max-width: 640px; margin-bottom: 22px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; border-radius: var(--rayon); font-size: 16px; font-weight: 600; cursor: pointer; border: none; font-family: inherit; }
+  .btn-principal { background: var(--accent); color: #111; }
+  .btn-secondaire { background: rgba(120,120,130,.45); color: var(--texte); }
+  .btn:hover { opacity: .88; }
+
+  /* ----- Contenu ----- */
+  main { padding: 10px 4% 60px; max-width: 1200px; }
+  section { margin-bottom: 48px; }
+  h2 { font-size: 22px; margin-bottom: 18px; display: flex; align-items: baseline; gap: 12px; }
+  h2 small { font-size: 14px; color: var(--texte-doux); font-weight: 400; }
+
+  /* Bloc note : moyenne + répartition */
+  .bloc-note { display: grid; grid-template-columns: 220px 1fr; gap: 40px; background: var(--fond-carte); border: 1px solid var(--bord); border-radius: 10px; padding: 26px 30px; }
+  .moyenne { text-align: center; border-right: 1px solid var(--bord); padding-right: 30px; }
+  .moyenne .chiffre { font-family: var(--police-titre); font-size: 64px; font-weight: bold; color: var(--accent); line-height: 1; }
+  .moyenne .chiffre span { font-size: 24px; color: var(--texte-doux); }
+  .moyenne .etoiles { font-size: 22px; color: var(--accent); letter-spacing: 3px; margin: 8px 0; }
+  .moyenne .nb { color: var(--texte-doux); font-size: 14px; }
+  .moyenne .position { margin-top: 12px; font-size: 14px; }
+  .moyenne .position strong { color: var(--accent); }
+  .repartition { display: flex; flex-direction: column; justify-content: center; gap: 9px; }
+  .barre-ligne { display: grid; grid-template-columns: 52px 1fr 44px; align-items: center; gap: 12px; font-size: 14px; color: var(--texte-doux); }
+  .barre { height: 9px; background: #2c2c33; border-radius: 5px; overflow: hidden; }
+  .barre div { height: 100%; background: var(--accent); border-radius: 5px; }
+
+  /* Distribution */
+  .personnes { display: flex; gap: 18px; overflow-x: auto; padding-bottom: 8px; }
+  .personne { flex: 0 0 auto; width: 120px; text-align: center; }
+  .photo { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 10px; background: #2c2c33 center / cover; display: grid; place-items: center; font-size: 28px; font-weight: bold; color: var(--texte-doux); border: 2px solid var(--bord); }
+  .personne:hover .photo { border-color: var(--accent); }
+  .personne .nom { font-size: 14px; font-weight: 600; }
+  .personne .role { font-size: 13px; color: var(--texte-doux); margin-top: 2px; }
+  .personne.realisatrice .photo { border-color: var(--accent); }
+
+  /* Avis */
+  .avis-grille { display: grid; grid-template-columns: 1fr 380px; gap: 30px; align-items: start; }
+  .avis { background: var(--fond-carte); border: 1px solid var(--bord); border-radius: 10px; padding: 18px 20px; margin-bottom: 14px; }
+  .avis-haut { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #111; }
+  .avis-haut .pseudo { font-weight: 600; }
+  .avis-haut .date { font-size: 13px; color: var(--texte-doux); }
+  .avis-haut .etoiles { margin-left: auto; color: var(--accent); letter-spacing: 2px; }
+  .avis p { line-height: 1.5; color: #ddd; }
+  .avis .outils { margin-top: 10px; font-size: 13px; color: var(--texte-doux); display: flex; gap: 16px; }
+  .avis .outils a:hover { color: var(--accent); }
+
+  .formulaire { position: sticky; top: 90px; background: var(--fond-carte); border: 1px solid var(--bord); border-radius: 10px; padding: 22px; }
+  .formulaire h3 { font-size: 18px; margin-bottom: 14px; }
+  .formulaire label { display: block; font-size: 14px; color: var(--texte-doux); margin-bottom: 6px; }
+  .choix-etoiles { display: flex; gap: 4px; font-size: 32px; margin-bottom: 4px; cursor: pointer; }
+  .choix-etoiles span { color: #444; transition: color .15s, transform .15s; }
+  .choix-etoiles span.on { color: var(--accent); }
+  .choix-etoiles span:hover { transform: scale(1.15); }
+  .libelle-note { font-size: 13px; color: var(--accent); min-height: 18px; margin-bottom: 14px; }
+  textarea { width: 100%; min-height: 110px; background: #111114; color: var(--texte); border: 1px solid #3a3a42; border-radius: var(--rayon); padding: 10px 12px; font: inherit; font-size: 14px; resize: vertical; }
+  textarea:focus { outline: none; border-color: var(--accent); }
+  textarea.invalide { border-color: var(--rouge); }
+  .aide { display: flex; justify-content: space-between; font-size: 12px; margin: 6px 0 16px; color: var(--texte-doux); }
+  .erreur { color: #ff6b6b; }
+  .formulaire .btn { width: 100%; justify-content: center; }
+  .formulaire .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .note-maquette { font-size: 12px; color: var(--texte-doux); margin-top: 10px; text-align: center; }
+
+  /* Vous aimerez aussi */
+  .piste { display: flex; gap: 12px; overflow-x: auto; padding: 10px 2px 20px; }
+  .carte { flex: 0 0 auto; width: 160px; aspect-ratio: 2 / 3; border-radius: var(--rayon); background: center / cover; transition: transform .25s; position: relative; }
+  .carte:hover { transform: scale(1.06); }
+  .carte .type { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 700; background: rgba(0,0,0,.65); padding: 3px 7px; border-radius: 3px; }
+
+  footer { padding: 30px 4%; color: var(--texte-doux); font-size: 13px; border-top: 1px solid #222; }
+  footer a { color: var(--accent); }
+
+  @media (max-width: 860px) {
+    .nav ul { display: none; }
+    .entete-contenu { flex-direction: column; align-items: flex-start; }
+    .affiche { width: 150px; }
+    .bloc-note, .avis-grille { grid-template-columns: 1fr; }
+    .moyenne { border-right: none; border-bottom: 1px solid var(--bord); padding: 0 0 20px; }
+    .formulaire { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <a href="accueil.html" class="logo">Ciné<span>Tunis</span></a>
+  <ul>
+    <li><a href="accueil.html">Accueil</a></li>
+    <li><a href="#">Films</a></li>
+    <li><a href="#">Séries</a></li>
+    <li><a href="#">Classement</a></li>
+    <li><a href="#">Ma liste</a></li>
+  </ul>
+  <div class="droite"><a href="#" class="btn-connexion">Se connecter</a></div>
+</nav>
+
+<!-- Route Angular : /oeuvres/:id -->
+<header class="entete">
+  <div class="entete-contenu">
+    <img class="affiche" src="https://image.tmdb.org/t/p/w342/pEP7n1xxaDTlRIz2dk1VG4XnaVq.jpg" alt="Affiche du film Les Filles d'Olfa">
+    <div>
+      <div class="fil"><a href="accueil.html">Accueil</a> › <a href="#">Films</a> › Documentaire</div>
+      <div class="rang-badge">N°1 DU CLASSEMENT FILMS</div>
+      <h1>Les Filles d'Olfa</h1>
+      <div class="titre-original">بنات ألفة · Four Daughters</div>
+      <div class="meta">
+        <span class="tag">FILM</span>
+        <span>2023</span><span class="point">•</span>
+        <span>1h47</span><span class="point">•</span>
+        <span>Documentaire, Drame</span><span class="point">•</span>
+        <span>Réalisé par <a href="#" style="color:var(--accent)">Kaouther Ben Hania</a></span>
+      </div>
+      <p class="synopsis">Olfa, mère tunisienne de quatre filles, voit ses deux aînées disparaître. Pour raconter leur histoire, la réalisatrice réunit Olfa, ses deux cadettes et des actrices qui jouent les absentes, entre documentaire et reconstitution.</p>
+      <div class="actions">
+        <a href="#donner-avis" class="btn btn-principal">★ Noter ce film</a>
+        <button class="btn btn-secondaire" id="btn-liste">＋ Ma liste</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section>
+    <h2>Note des spectateurs</h2>
+    <div class="bloc-note">
+      <div class="moyenne">
+        <div class="chiffre">4,8<span> / 5</span></div>
+        <div class="etoiles">★★★★★</div>
+        <div class="nb">sur 126 avis</div>
+        <div class="position">Classement : <strong>1<sup>er</sup></strong> des films</div>
+      </div>
+      <div class="repartition" id="repartition"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Distribution <small>réalisatrice et interprètes</small></h2>
+    <div class="personnes" id="personnes"></div>
+  </section>
+
+  <section id="donner-avis">
+    <h2>Avis <small>4 avis affichés sur 126</small></h2>
+    <div class="avis-grille">
+      <div id="liste-avis"></div>
+
+      <!-- Formulaire réactif Angular : note (1 à 5, obligatoire) + commentaire (10 à 500 caractères) -->
+      <form class="formulaire" id="form-avis" novalidate>
+        <h3>Donner mon avis</h3>
+        <label>Ma note</label>
+        <div class="choix-etoiles" id="choix-etoiles"></div>
+        <div class="libelle-note" id="libelle-note"></div>
+        <label for="commentaire">Mon commentaire</label>
+        <textarea id="commentaire" placeholder="Qu'avez-vous pensé du film ?" maxlength="500"></textarea>
+        <div class="aide"><span class="erreur" id="erreur"></span><span id="compteur">0 / 500</span></div>
+        <button class="btn btn-principal" id="publier" disabled>Publier mon avis</button>
+        <div class="note-maquette">Il faut être connecté pour publier un avis.</div>
+      </form>
+    </div>
+  </section>
+
+  <section>
+    <h2>Vous aimerez aussi</h2>
+    <div class="piste" id="similaires"></div>
+  </section>
+
+</main>
+
+<footer>CinéTunis Rank · Maquette (notes et avis fictifs). Affiches, images et distribution : <a href="https://www.themoviedb.org">The Movie Database (TMDB)</a>. Ce projet n'est ni approuvé ni certifié par TMDB.</footer>
+
+<script>
+  const IMG = "https://image.tmdb.org/t/p/";
+
+  // Répartition des notes (fictive) : dans l'API, elle viendra des avis de l'œuvre.
+  const repartition = { 5: 102, 4: 17, 3: 5, 2: 1, 1: 1 };
+  const total = Object.values(repartition).reduce((a, b) => a + b, 0);
+  document.getElementById("repartition").innerHTML = [5, 4, 3, 2, 1].map(n => `
+    <div class="barre-ligne">
+      <span>${n} ★</span>
+      <div class="barre"><div style="width:${(repartition[n] / total * 100).toFixed(1)}%"></div></div>
+      <span>${repartition[n]}</span>
+    </div>`).join("");
+
+  // Distribution (TMDB)
+  const personnes = [
+    { nom: "Kaouther Ben Hania", role: "Réalisatrice", realisatrice: true },
+    { nom: "Hend Sabry", role: "Olfa", photo: "o8Cn0nzoUpsA6d8dORsZJWGVTCB.jpg" },
+    { nom: "Olfa Hamrouni", role: "Elle-même" },
+    { nom: "Eya Chikhaoui", role: "Elle-même" },
+    { nom: "Tayssir Chikhaoui", role: "Elle-même" },
+    { nom: "Nour Karoui", role: "Rahma", photo: "pm7dCKouXzYXfkjLPdnyZz9Fgku.jpg" },
+    { nom: "Ichraq Matar", role: "Ghofrane", photo: "wGrZJ8CFsljgBQIeZagCqkIH4md.jpg" },
+    { nom: "Majd Mastoura", role: "Les hommes", photo: "thTcznNzdzfomVh5OV9TOSUs5ft.jpg" }
+  ];
+  const initiales = n => n.split(" ").map(m => m[0]).slice(0, 2).join("");
+  document.getElementById("personnes").innerHTML = personnes.map(p => `
+    <a href="#" class="personne ${p.realisatrice ? "realisatrice" : ""}">
+      <div class="photo" style="${p.photo ? `background-image:url('${IMG}w185/${p.photo}')` : ""}">${p.photo ? "" : initiales(p.nom)}</div>
+      <div class="nom">${p.nom}</div>
+      <div class="role">${p.role}</div>
+    </a>`).join("");
+
+  // Avis (fictifs)
+  const avis = [
+    { pseudo: "Sarra_T", date: "12 nov. 2026", note: 5, texte: "Un film bouleversant. Le dispositif avec les actrices qui rejouent les scènes devant la vraie famille est très fort.", auteur: false },
+    { pseudo: "Youssef.B", date: "3 nov. 2026", note: 5, texte: "Hend Sabry est impressionnante. On sort de la salle avec beaucoup de questions, c'est ce que j'attends du cinéma.", auteur: false },
+    { pseudo: "Ines92", date: "28 oct. 2026", note: 4, texte: "Très beau film, parfois difficile à regarder. La dernière partie m'a un peu moins convaincue.", auteur: true },
+    { pseudo: "Amine", date: "15 oct. 2026", note: 5, texte: "Mérite largement sa première place. À voir absolument.", auteur: false }
+  ];
+  const couleurs = ["#e8b04b", "#6fb3e0", "#e07a6f", "#7fd19b"];
+  document.getElementById("liste-avis").innerHTML = avis.map((a, i) => `
+    <article class="avis">
+      <div class="avis-haut">
+        <div class="avatar" style="background:${couleurs[i % couleurs.length]}">${a.pseudo[0]}</div>
+        <div><div class="pseudo">${a.pseudo}</div><div class="date">${a.date}</div></div>
+        <div class="etoiles">${"★".repeat(a.note)}${"☆".repeat(5 - a.note)}</div>
+      </div>
+      <p>${a.texte}</p>
+      ${a.auteur ? `<div class="outils"><a href="#">✎ Modifier</a><a href="#">🗑 Supprimer</a><span>(votre avis)</span></div>` : ""}
+    </article>`).join("");
+
+  // Formulaire : étoiles cliquables + validation (illustre le futur formulaire réactif Angular)
+  const libelles = ["", "Très décevant", "Décevant", "Correct", "Très bien", "Chef-d'œuvre"];
+  let note = 0;
+  const zone = document.getElementById("choix-etoiles");
+  zone.innerHTML = [1, 2, 3, 4, 5].map(n => `<span data-n="${n}">★</span>`).join("");
+  const afficher = n => {
+    zone.querySelectorAll("span").forEach(s => s.classList.toggle("on", +s.dataset.n <= n));
+    document.getElementById("libelle-note").textContent = libelles[n];
+  };
+  zone.addEventListener("mouseover", e => e.target.dataset.n && afficher(+e.target.dataset.n));
+  zone.addEventListener("mouseleave", () => afficher(note));
+  zone.addEventListener("click", e => { if (e.target.dataset.n) { note = +e.target.dataset.n; afficher(note); valider(); } });
+
+  const champ = document.getElementById("commentaire");
+  function valider() {
+    const n = champ.value.trim().length;
+    document.getElementById("compteur").textContent = `${n} / 500`;
+    const erreur = n > 0 && n < 10 ? "10 caractères minimum" : "";
+    document.getElementById("erreur").textContent = erreur;
+    champ.classList.toggle("invalide", !!erreur);
+    document.getElementById("publier").disabled = !(note >= 1 && n >= 10 && n <= 500);
+  }
+  champ.addEventListener("input", valider);
+  document.getElementById("form-avis").addEventListener("submit", e => { e.preventDefault(); alert("Maquette : l'avis serait envoyé à POST /api/oeuvres/{id}/avis"); });
+
+  // Bouton Ma liste
+  const btnListe = document.getElementById("btn-liste");
+  btnListe.onclick = () => {
+    const ajoute = btnListe.classList.toggle("ajoute");
+    btnListe.textContent = ajoute ? "✓ Dans ma liste" : "＋ Ma liste";
+  };
+
+  // Vous aimerez aussi (affiches TMDB)
+  const similaires = [
+    ["FILM", "z1SqaUSnqyErW9LODLlRDkmhMkh.jpg", "L'Homme qui a vendu sa peau"],
+    ["FILM", "fTCDcLtRUp2BRSwHbyevWKb0XqE.jpg", "La Belle et la Meute"],
+    ["FILM", "e2sfvGphob8sw46CgwIr2jvzCOr.jpg", "À peine j'ouvre les yeux"],
+    ["FILM", "iHpLjUjuvgok2wrlRsUjnuIMyT8.jpg", "Hedi"],
+    ["FILM", "c8QQRaI3k3LNUqYKmlKldhLpgYK.jpg", "Les Silences du palais"],
+    ["SÉRIE", "euokggH1OLwjLG5EhoqyZvx0h7x.jpg", "Nouba"]
+  ];
+  document.getElementById("similaires").innerHTML = similaires.map(([type, img, titre]) =>
+    `<a href="#" class="carte" title="${titre}" style="background-image:url('${IMG}w342/${img}')"><span class="type">${type}</span></a>`).join("");
+
+  addEventListener("scroll", () => document.getElementById("nav").classList.toggle("opaque", scrollY > 60));
+</script>
+</body>
+</html>
