@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CinéTunis Rank – Maquette classement</title>
+<style>
+  /* Même charte graphique que accueil.html */
+  :root {
+    --fond: #0d0d0f;
+    --fond-carte: #1a1a1f;
+    --bord: #2a2a31;
+    --texte: #f2f2f2;
+    --texte-doux: #a8a8b3;
+    --accent: #e8b04b;
+    --rouge: #c8102e;
+    --vert: #3fae6a;
+    --argent: #c0c4cc;
+    --bronze: #c98a4b;
+    --rayon: 6px;
+    --police-titre: Georgia, "Times New Roman", serif;
+    --police: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--fond); color: var(--texte); font-family: var(--police); }
+  a { color: inherit; text-decoration: none; }
+
+  /* ----- Navigation ----- */
+  .nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 32px; padding: 18px 4%; background: var(--fond); border-bottom: 1px solid #1c1c22; }
+  .logo { font-family: var(--police-titre); font-size: 28px; font-weight: bold; color: var(--accent); letter-spacing: 1px; }
+  .logo span { color: var(--texte); }
+  .nav ul { display: flex; gap: 22px; list-style: none; font-size: 15px; }
+  .nav ul a { color: var(--texte-doux); } .nav ul a:hover, .nav ul a.actif { color: var(--texte); font-weight: 600; }
+  .nav .droite { margin-left: auto; }
+  .btn-connexion { background: var(--accent); color: #111; padding: 7px 16px; border-radius: var(--rayon); font-weight: 600; font-size: 14px; }
+
+  /* ----- En-tête de page ----- */
+  .titre-page {
+    padding: 46px 4% 26px;
+    background: radial-gradient(ellipse at 15% 0%, rgba(232,176,75,.14), transparent 55%), radial-gradient(ellipse at 90% 10%, rgba(200,16,46,.12), transparent 50%);
+  }
+  .titre-page h1 { font-family: var(--police-titre); font-size: clamp(34px, 4.5vw, 52px); margin-bottom: 8px; }
+  .titre-page p { color: var(--texte-doux); font-size: 16px; max-width: 680px; line-height: 1.5; }
+
+  /* ----- Filtres ----- */
+  .filtres { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 0 4% 30px; }
+  .onglets { display: flex; background: var(--fond-carte); border: 1px solid var(--bord); border-radius: 30px; padding: 4px; }
+  .onglets button { background: none; border: none; color: var(--texte-doux); font: inherit; font-size: 15px; font-weight: 600; padding: 8px 20px; border-radius: 30px; cursor: pointer; }
+  .onglets button.actif { background: var(--accent); color: #111; }
+  select { background: var(--fond-carte); color: var(--texte); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 9px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  select:focus { outline: none; border-color: var(--accent); }
+  .resultat { margin-left: auto; color: var(--texte-doux); font-size: 14px; }
+
+  /* ----- Podium ----- */
+  .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 22px; align-items: end; padding: 10px 4% 46px; max-width: 1000px; margin: 0 auto; }
+  .marche { text-align: center; position: relative; }
+  .marche .affiche { width: 100%; max-width: 190px; aspect-ratio: 2 / 3; border-radius: 8px; background: #222 center / cover; margin: 0 auto 14px; box-shadow: 0 14px 34px rgba(0,0,0,.7); transition: transform .25s; display: block; }
+  .marche.premier .affiche { max-width: 230px; }
+  .marche .affiche:hover { transform: translateY(-6px); }
+  .medaille { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-family: var(--police-titre); font-size: 24px; font-weight: 900; color: #111; box-shadow: 0 4px 12px rgba(0,0,0,.6); z-index: 1; }
+  .or { background: var(--accent); } .argent { background: var(--argent); } .bronze { background: var(--bronze); }
+  .marche h3 { font-size: 17px; margin-bottom: 4px; }
+  .marche .sous { color: var(--texte-doux); font-size: 13px; margin-bottom: 8px; }
+  .marche .note { color: var(--accent); font-weight: 700; font-size: 20px; }
+  .socle { margin-top: 14px; border-radius: 8px 8px 0 0; background: linear-gradient(to bottom, #24242b, #16161a); border: 1px solid var(--bord); border-bottom: none; }
+  .premier .socle { height: 70px; } .deuxieme .socle { height: 46px; } .troisieme .socle { height: 28px; }
+
+  /* ----- Liste ----- */
+  .liste { padding: 0 4% 60px; max-width: 1100px; margin: 0 auto; }
+  .ligne { display: grid; grid-template-columns: 56px 62px 1fr 170px 90px 44px; align-items: center; gap: 18px; padding: 12px 16px; border-radius: 8px; transition: background .2s; }
+  .ligne:hover { background: var(--fond-carte); }
+  .ligne + .ligne { border-top: 1px solid #1c1c22; }
+  .ligne .rang { font-family: var(--police-titre); font-size: 30px; font-weight: 900; color: #555; text-align: center; }
+  .ligne .mini { width: 62px; aspect-ratio: 2 / 3; border-radius: 4px; background: #222 center / cover; }
+  .ligne .titre { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .ligne .details { font-size: 13px; color: var(--texte-doux); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .tag { border: 1px solid #555; padding: 1px 7px; border-radius: 3px; font-size: 11px; font-weight: 700; letter-spacing: .5px; color: var(--texte); }
+  .ligne .etoiles { color: var(--accent); letter-spacing: 2px; font-size: 15px; }
+  .ligne .nb { font-size: 12px; color: var(--texte-doux); }
+  .ligne .moyenne { font-family: var(--police-titre); font-size: 24px; font-weight: bold; color: var(--accent); text-align: right; }
+  .tendance { text-align: center; font-size: 13px; font-weight: 700; }
+  .monte { color: var(--vert); } .descend { color: #ff6b6b; } .stable { color: #666; }
+  .vide { text-align: center; color: var(--texte-doux); padding: 60px 0; font-size: 16px; }
+  .regle { text-align: center; color: var(--texte-doux); font-size: 13px; margin-top: 24px; }
+
+  footer { padding: 30px 4%; color: var(--texte-doux); font-size: 13px; border-top: 1px solid #222; }
+  footer a { color: var(--accent); }
+
+  @media (max-width: 760px) {
+    .nav ul { display: none; }
+    .resultat { margin-left: 0; width: 100%; }
+    .podium { gap: 10px; }
+    .marche h3 { font-size: 14px; }
+    .ligne { grid-template-columns: 34px 46px 1fr 56px; gap: 10px; }
+    .ligne .mini { width: 46px; }
+    .ligne .rang { font-size: 22px; }
+    .ligne .col-etoiles, .ligne .tendance { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="accueil.html" class="logo">Ciné<span>Tunis</span></a>
+  <ul>
+    <li><a href="accueil.html">Accueil</a></li>
+    <li><a href="#">Films</a></li>
+    <li><a href="#">Séries</a></li>
+    <li><a href="classement.html" class="actif">Classement</a></li>
+    <li><a href="#">Ma liste</a></li>
+  </ul>
+  <div class="droite"><a href="#" class="btn-connexion">Se connecter</a></div>
+</nav>
+
+<!-- Route Angular : /classement/:type  (type = tous, films ou series) -->
+<header class="titre-page">
+  <h1>Classement</h1>
+  <p>Les films et séries tunisiens les mieux notés par les spectateurs. Seules les œuvres ayant reçu au moins 3 avis sont classées.</p>
+</header>
+
+<div class="filtres">
+  <div class="onglets" id="onglets">
+    <button data-type="tous" class="actif">Tous</button>
+    <button data-type="FILM">Films</button>
+    <button data-type="SÉRIE">Séries</button>
+  </div>
+  <select id="genre" aria-label="Genre">
+    <option value="">Tous les genres</option>
+    <option>Drame</option>
+    <option>Comédie</option>
+    <option>Documentaire</option>
+    <option>Thriller</option>
+  </select>
+  <select id="periode" aria-label="Période">
+    <option value="">Toutes les années</option>
+    <option value="2020">2020 et après</option>
+    <option value="2010">2010 – 2019</option>
+    <option value="2000">2000 – 2009</option>
+    <option value="1990">Avant 2000</option>
+  </select>
+  <div class="resultat" id="resultat"></div>
+</div>
+
+<section class="podium" id="podium"></section>
+<section class="liste" id="liste"></section>
+
+<footer>CinéTunis Rank · Maquette (notes, nombres d'avis et tendances fictifs). Affiches : <a href="https://www.themoviedb.org">The Movie Database (TMDB)</a>. Ce projet n'est ni approuvé ni certifié par TMDB.</footer>
+
+<script>
+  // Dans l'application, ces données viendront de GET /api/oeuvres/classement?type=&genre=&annee=
+  const IMG = "https://image.tmdb.org/t/p/";
+  const oeuvres = [
+    { titre: "Les Filles d'Olfa", type: "FILM", annee: 2023, genre: "Documentaire", note: 4.8, avis: 126, tendance: 0, img: "pEP7n1xxaDTlRIz2dk1VG4XnaVq.jpg" },
+    { titre: "Nouba", type: "SÉRIE", annee: 2019, genre: "Drame", note: 4.7, avis: 214, tendance: 1, img: "euokggH1OLwjLG5EhoqyZvx0h7x.jpg" },
+    { titre: "L'Homme qui a vendu sa peau", type: "FILM", annee: 2020, genre: "Drame", note: 4.6, avis: 98, tendance: -1, img: "z1SqaUSnqyErW9LODLlRDkmhMkh.jpg" },
+    { titre: "Choufli Hal", type: "SÉRIE", annee: 2005, genre: "Comédie", note: 4.6, avis: 341, tendance: 0, img: "d4gDRtKMb4IUnLamU7P2hJiw50s.jpg" },
+    { titre: "Les Silences du palais", type: "FILM", annee: 1994, genre: "Drame", note: 4.5, avis: 57, tendance: 2, img: "c8QQRaI3k3LNUqYKmlKldhLpgYK.jpg" },
+    { titre: "Hedi", type: "FILM", annee: 2016, genre: "Drame", note: 4.4, avis: 63, tendance: 0, img: "iHpLjUjuvgok2wrlRsUjnuIMyT8.jpg" },
+    { titre: "Awled Moufida", type: "SÉRIE", annee: 2015, genre: "Drame", note: 4.3, avis: 188, tendance: -1, img: "3EJMPCrz3JUTZRVoJ1ZhtlJJ7F1.jpg" },
+    { titre: "Halfaouine, l'enfant des terrasses", type: "FILM", annee: 1990, genre: "Drame", note: 4.3, avis: 71, tendance: 0, img: "9Jh9fEn9OqS4RKPOZbWYKLfFGvB.jpg" },
+    { titre: "Harga", type: "SÉRIE", annee: 2021, genre: "Drame", note: 4.2, avis: 156, tendance: 1, img: "cB7PX8b38epzxzZTZCAYX6xtvTh.jpg" },
+    { titre: "À peine j'ouvre les yeux", type: "FILM", annee: 2015, genre: "Drame", note: 4.2, avis: 44, tendance: 0, img: "e2sfvGphob8sw46CgwIr2jvzCOr.jpg" },
+    { titre: "Dachra", type: "FILM", annee: 2018, genre: "Thriller", note: 4.1, avis: 89, tendance: 3, img: "s6PH8SoCFMbZ4DO9yWYPwqDg70b.jpg" },
+    { titre: "La Belle et la Meute", type: "FILM", annee: 2017, genre: "Drame", note: 4.1, avis: 52, tendance: -2, img: "fTCDcLtRUp2BRSwHbyevWKb0XqE.jpg" },
+    { titre: "Maktoub", type: "SÉRIE", annee: 2008, genre: "Drame", note: 4.0, avis: 132, tendance: 0, img: "giqoluvTTTy5A2h9mGiMTUMsSZr.jpg" },
+    { titre: "Nsibti Laaziza", type: "SÉRIE", annee: 2010, genre: "Comédie", note: 3.9, avis: 203, tendance: -1, img: "plbnc0pDpd7a9GpoETOaBIYksr1.jpg" }
+  ];
+
+  const filtres = { type: "tous", genre: "", periode: "" };
+  const etoiles = n => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
+  const virgule = n => n.toFixed(1).replace(".", ",");
+  const dansPeriode = (a, p) => !p || (p === "2020" ? a >= 2020 : p === "2010" ? a >= 2010 && a < 2020 : p === "2000" ? a >= 2000 && a < 2010 : a < 2000);
+  const tendance = t => t > 0 ? `<span class="monte">▲ ${t}</span>` : t < 0 ? `<span class="descend">▼ ${-t}</span>` : `<span class="stable">—</span>`;
+
+  function afficher() {
+    const resultats = oeuvres
+      .filter(o => o.avis >= 3)
+      .filter(o => filtres.type === "tous" || o.type === filtres.type)
+      .filter(o => !filtres.genre || o.genre === filtres.genre)
+      .filter(o => dansPeriode(o.annee, filtres.periode))
+      .sort((a, b) => b.note - a.note || b.avis - a.avis);
+
+    document.getElementById("resultat").textContent = `${resultats.length} œuvre${resultats.length > 1 ? "s" : ""} classée${resultats.length > 1 ? "s" : ""}`;
+
+    // Podium : 2e à gauche, 1er au centre, 3e à droite
+    const places = [[1, "deuxieme", "argent"], [0, "premier", "or"], [2, "troisieme", "bronze"]];
+    document.getElementById("podium").innerHTML = resultats.length === 0 ? "" : places
+      .filter(([i]) => resultats[i])
+      .map(([i, classe, medaille]) => {
+        const o = resultats[i];
+        return `
+        <div class="marche ${classe}">
+          <span class="medaille ${medaille}">${i + 1}</span>
+          <a href="fiche.html" class="affiche" style="background-image:url('${IMG}w342/${o.img}')" title="${o.titre}"></a>
+          <h3>${o.titre}</h3>
+          <div class="sous">${o.type === "FILM" ? "Film" : "Série"} · ${o.annee} · ${o.genre}</div>
+          <div class="note">★ ${virgule(o.note)}</div>
+          <div class="socle"></div>
+        </div>`;
+      }).join("");
+
+    // Liste à partir du 4e
+    const suite = resultats.slice(3);
+    document.getElementById("liste").innerHTML = resultats.length === 0
+      ? `<div class="vide">Aucune œuvre ne correspond à ces filtres.</div>`
+      : suite.map((o, i) => `
+        <a href="fiche.html" class="ligne">
+          <div class="rang">${i + 4}</div>
+          <div class="mini" style="background-image:url('${IMG}w154/${o.img}')"></div>
+          <div>
+            <div class="titre">${o.titre}</div>
+            <div class="details"><span class="tag">${o.type}</span>${o.annee} · ${o.genre}</div>
+          </div>
+          <div class="col-etoiles"><div class="etoiles">${etoiles(o.note)}</div><div class="nb">${o.avis} avis</div></div>
+          <div class="moyenne">${virgule(o.note)}</div>
+          <div class="tendance">${tendance(o.tendance)}</div>
+        </a>`).join("") + `<p class="regle">En cas d'égalité de note, l'œuvre qui a le plus d'avis passe devant. ▲ ▼ : évolution depuis la semaine dernière.</p>`;
+  }
+
+  document.getElementById("onglets").addEventListener("click", e => {
+    if (!e.target.dataset.type) return;
+    document.querySelectorAll("#onglets button").forEach(b => b.classList.toggle("actif", b === e.target));
+    filtres.type = e.target.dataset.type;
+    afficher();
+  });
+  document.getElementById("genre").onchange = e => { filtres.genre = e.target.value; afficher(); };
+  document.getElementById("periode").onchange = e => { filtres.periode = e.target.value; afficher(); };
+
+  afficher();
+</script>
+</body>
+</html>
