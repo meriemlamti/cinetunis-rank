@@ -1,0 +1,142 @@
+// Schéma de la base de données de CinéTunis Rank.
+// Correspond à la section 4 « Modèle de données » du cahier des charges.
+// Après chaque modification : npx prisma migrate dev --name <nom-du-changement>
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Énumérations ----------
+
+enum TypeOeuvre {
+  FILM
+  SERIE
+}
+
+enum Genre {
+  DRAME
+  COMEDIE
+  HISTORIQUE
+  DOCUMENTAIRE
+  THRILLER
+  ROMANCE
+  AUTRE
+}
+
+enum RolePersonne {
+  REALISATEUR
+  ACTEUR
+  LES_DEUX
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+// ---------- Entités ----------
+
+/// Un film ou une série tunisienne.
+/// La note moyenne n'est pas stockée : elle est calculée à partir des avis.
+model Oeuvre {
+  id            Int        @id @default(autoincrement())
+  titre         String     @db.VarChar(150)
+  titreOriginal String?    @db.VarChar(150) // titre en arabe
+  type          TypeOeuvre
+  annee         Int // entre 1920 et l'année en cours (vérifié par l'API)
+  genre         Genre
+  synopsis      String     @db.VarChar(2000)
+  dureeMinutes  Int? // obligatoire si FILM (vérifié par l'API)
+  nbEpisodes    Int? // obligatoire si SERIE (vérifié par l'API)
+  afficheUrl    String? // URL de l'affiche (TMDB), rien n'est stocké en local
+  imageFondUrl  String? // grande image pour la bannière (facultatif)
+
+  realisateurId Int
+  realisateur   Personne @relation("Realisations", fields: [realisateurId], references: [id], onDelete: Restrict)
+
+  acteurs    OeuvreActeur[]
+  avis       Avis[]
+  watchlists Watchlist[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([type])
+  @@index([genre])
+  @@index([annee])
+}
+
+/// Réalisateur, réalisatrice, acteur ou actrice.
+model Personne {
+  id            Int          @id @default(autoincrement())
+  nom           String       @db.VarChar(80)
+  prenom        String       @db.VarChar(80)
+  role          RolePersonne
+  dateNaissance DateTime?    @db.Date
+  biographie    String?      @db.VarChar(2000)
+  photoUrl      String?
+
+  realisations Oeuvre[]       @relation("Realisations")
+  roles        OeuvreActeur[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Table de liaison N-N : quel acteur joue quel personnage dans quelle œuvre.
+model OeuvreActeur {
+  oeuvreId   Int
+  personneId Int
+  personnage String? @db.VarChar(100)
+
+  oeuvre   Oeuvre   @relation(fields: [oeuvreId], references: [id], onDelete: Cascade)
+  personne Personne @relation(fields: [personneId], references: [id], onDelete: Cascade)
+
+  @@id([oeuvreId, personneId])
+}
+
+model Utilisateur {
+  id         Int    @id @default(autoincrement())
+  email      String @unique
+  pseudo     String @unique @db.VarChar(30)
+  motDePasse String // hash bcrypt, jamais renvoyé par l'API
+  role       Role   @default(USER)
+
+  avis      Avis[]
+  watchlist Watchlist[]
+
+  createdAt DateTime @default(now())
+}
+
+/// Un seul avis par utilisateur et par œuvre (BF-09).
+model Avis {
+  id           Int      @id @default(autoincrement())
+  note         Int // de 1 à 5
+  commentaire  String   @db.VarChar(500)
+  dateCreation DateTime @default(now())
+
+  utilisateurId Int
+  oeuvreId      Int
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  oeuvre        Oeuvre      @relation(fields: [oeuvreId], references: [id], onDelete: Cascade)
+
+  @@unique([utilisateurId, oeuvreId])
+  @@index([oeuvreId])
+}
+
+/// Table de liaison N-N : les œuvres qu'un utilisateur veut regarder.
+model Watchlist {
+  utilisateurId Int
+  oeuvreId      Int
+  dateAjout     DateTime @default(now())
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  oeuvre      Oeuvre      @relation(fields: [oeuvreId], references: [id], onDelete: Cascade)
+
+  @@id([utilisateurId, oeuvreId])
+}

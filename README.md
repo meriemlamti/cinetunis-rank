@@ -40,6 +40,25 @@ cp .env.example .env
 docker compose up --build
 ```
 
+## Développement de l'API (en local)
+
+Prérequis supplémentaire : Node.js 22 ou plus.
+
+```bash
+cp .env.example .env                  # variables de la base (racine)
+cp backend/.env.example backend/.env  # variables de l'API
+docker compose up -d db               # lance PostgreSQL dans Docker
+cd backend
+npm install
+npx prisma migrate dev                # crée les tables
+npm run db:seed                       # remplit la base (22 œuvres, 29 personnes, 117 avis)
+npm run dev                           # API sur http://localhost:5000
+```
+
+Vérification : http://localhost:5000/api/health
+
+Comptes de test créés par le seed : `admin@cinetunis.test` (ADMIN) et six utilisateurs `…@cinetunis.test` (USER). Les mots de passe sont dans `backend/.env.example`.
+
 ## URL d'accès
 
 | Service | URL |
