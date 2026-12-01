@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { oeuvreService } from "../services/oeuvre.service";
-import { classementQuerySchema, idParamsSchema, listeQuerySchema, oeuvreInputSchema } from "../schemas/oeuvre.schema";
+import { idParamsSchema } from "../schemas/commun.schema";
+import { classementQuerySchema, listeQuerySchema, oeuvreInputSchema } from "../schemas/oeuvre.schema";
 
 /**
  * Le contrôleur fait le lien entre HTTP et le service :

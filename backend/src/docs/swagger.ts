@@ -25,6 +25,7 @@ const definition = {
   servers: [{ url: "http://localhost:5000", description: "Développement local" }],
   tags: [
     { name: "Œuvres", description: "Films et séries : catalogue, fiche, CRUD et classement" },
+    { name: "Personnes", description: "Réalisateurs, réalisatrices, acteurs et actrices" },
     { name: "Santé", description: "État de l'API" },
   ],
   components: {
@@ -34,6 +35,10 @@ const definition = {
     parameters: {
       IdOeuvre: {
         name: "id", in: "path", required: true, description: "Identifiant de l'œuvre",
+        schema: { type: "integer", minimum: 1, example: 1 },
+      },
+      IdPersonne: {
+        name: "id", in: "path", required: true, description: "Identifiant de la personne",
         schema: { type: "integer", minimum: 1, example: 1 },
       },
       Type: {
@@ -55,6 +60,11 @@ const definition = {
         errors: [{ champ: "annee", message: "L'année doit être comprise entre 1920 et 2026." }],
       }),
       NotFound: reponseErreur("Ressource introuvable", { status: 404, message: "Aucune œuvre avec l'id 999.", errors: [] }),
+      Conflict: reponseErreur("Conflit avec des données existantes", {
+        status: 409,
+        message: "Impossible de supprimer cette personne : elle a réalisé 3 œuvres. Changez d'abord le réalisateur de ces œuvres.",
+        errors: [],
+      }),
     },
     schemas: {
       Erreur: {
@@ -161,6 +171,83 @@ const definition = {
           limit: { type: "integer", example: 12 },
           total: { type: "integer", example: 22 },
           totalPages: { type: "integer", example: 2 },
+        },
+      },
+      Personne: {
+        type: "object",
+        description: "Personne telle qu'elle apparaît dans les listes",
+        properties: {
+          id: { type: "integer", example: 16 },
+          prenom: { type: "string", example: "Hend" },
+          nom: { type: "string", example: "Sabry" },
+          role: { type: "string", enum: ["REALISATEUR", "ACTEUR", "LES_DEUX"], example: "ACTEUR" },
+          dateNaissance: { type: "string", format: "date-time", nullable: true, example: null },
+          biographie: { type: "string", nullable: true, example: null },
+          photoUrl: { type: "string", nullable: true, example: "https://image.tmdb.org/t/p/w185/o8Cn0nzoUpsA6d8dORsZJWGVTCB.jpg" },
+          nbRealisations: { type: "integer", example: 0, description: "Nombre d'œuvres réalisées" },
+          nbRoles: { type: "integer", example: 3, description: "Nombre de rôles joués" },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+        },
+      },
+      OeuvreFilmographie: {
+        type: "object",
+        properties: {
+          id: { type: "integer", example: 1 },
+          titre: { type: "string", example: "Les Filles d'Olfa" },
+          type: { type: "string", enum: ["FILM", "SERIE"], example: "FILM" },
+          annee: { type: "integer", example: 2023 },
+          genre: { type: "string", example: "DOCUMENTAIRE" },
+          afficheUrl: { type: "string", nullable: true },
+        },
+      },
+      PersonneDetail: {
+        type: "object",
+        properties: {
+          id: { type: "integer", example: 16 },
+          prenom: { type: "string", example: "Hend" },
+          nom: { type: "string", example: "Sabry" },
+          role: { type: "string", enum: ["REALISATEUR", "ACTEUR", "LES_DEUX"], example: "ACTEUR" },
+          dateNaissance: { type: "string", format: "date-time", nullable: true },
+          biographie: { type: "string", nullable: true },
+          photoUrl: { type: "string", nullable: true },
+          filmographie: {
+            type: "object",
+            properties: {
+              realisations: { type: "array", items: { $ref: "#/components/schemas/OeuvreFilmographie" } },
+              roles: {
+                type: "array",
+                items: {
+                  allOf: [
+                    { $ref: "#/components/schemas/OeuvreFilmographie" },
+                    { type: "object", properties: { personnage: { type: "string", nullable: true, example: "Olfa" } } },
+                  ],
+                },
+              },
+            },
+          },
+        },
+      },
+      PersonneInput: {
+        type: "object",
+        required: ["prenom", "nom", "role"],
+        properties: {
+          prenom: { type: "string", minLength: 1, maxLength: 80, example: "Moufida" },
+          nom: { type: "string", minLength: 1, maxLength: 80, example: "Tlatli" },
+          role: { type: "string", enum: ["REALISATEUR", "ACTEUR", "LES_DEUX"], example: "REALISATEUR" },
+          dateNaissance: { type: "string", format: "date", nullable: true, description: "AAAA-MM-JJ, dans le passé", example: "1947-08-04" },
+          biographie: { type: "string", maxLength: 2000, nullable: true, example: "Réalisatrice et monteuse tunisienne." },
+          photoUrl: { type: "string", format: "uri", nullable: true, example: null },
+        },
+      },
+      ListePersonnes: {
+        type: "object",
+        properties: {
+          data: { type: "array", items: { $ref: "#/components/schemas/Personne" } },
+          page: { type: "integer", example: 1 },
+          limit: { type: "integer", example: 12 },
+          total: { type: "integer", example: 29 },
+          totalPages: { type: "integer", example: 3 },
         },
       },
       LigneClassement: {
