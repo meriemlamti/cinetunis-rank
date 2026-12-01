@@ -4,6 +4,7 @@ import swaggerUi from "swagger-ui-express";
 import { prisma } from "./lib/prisma";
 import { swaggerSpec } from "./docs/swagger";
 import { oeuvreRoutes } from "./routes/oeuvre.routes";
+import { personneRoutes } from "./routes/personne.routes";
 import { gestionErreurs, routeIntrouvable } from "./middlewares/erreurs";
 
 export const app = express();
@@ -46,6 +47,7 @@ app.get("/api/health", async (_req, res) => {
 });
 
 app.use("/api/oeuvres", oeuvreRoutes);
+app.use("/api/personnes", personneRoutes);
 
 // ---------- Erreurs (toujours en dernier) ----------
 app.use(routeIntrouvable);

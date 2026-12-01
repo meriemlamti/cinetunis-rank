@@ -168,7 +168,7 @@ export const oeuvreService = {
 
   /**
    * GET /api/oeuvres/classement (BF-05, BF-06, BF-07)
-   * Tri : note moyenne décroissante, puis nombre d'avis en cas d'égalité.
+   * Tri : note moyenne décroissante, puis nombre d'avis en cas d'égalité, puis ordre d'ajout.
    * Seules les œuvres avec au moins `minAvis` avis sont classées.
    */
   async classement(f: ClassementQuery) {
@@ -178,7 +178,8 @@ export const oeuvreService = {
       _avg: { note: true },
       _count: { note: true },
       having: { note: { _count: { gte: f.minAvis } } },
-      orderBy: [{ _avg: { note: "desc" } }, { _count: { note: "desc" } }],
+      // 3e critère fixe : sans lui, deux œuvres à égalité parfaite pourraient changer d'ordre à chaque appel
+      orderBy: [{ _avg: { note: "desc" } }, { _count: { note: "desc" } }, { oeuvreId: "asc" }],
       take: f.limit,
     });
 

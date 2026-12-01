@@ -1,23 +1,13 @@
 import { z } from "zod";
-
-// Messages de validation par défaut en français
-z.config(z.locales.fr());
+import { enMajuscules, pagination } from "./commun.schema";
 
 export const TYPES = ["FILM", "SERIE"] as const;
 export const GENRES = ["DRAME", "COMEDIE", "HISTORIQUE", "DOCUMENTAIRE", "THRILLER", "ROMANCE", "AUTRE"] as const;
 
 const anneeActuelle = () => new Date().getFullYear();
 
-// Accepte « film », « Film » ou « FILM » dans l'URL
-const enMajuscules = (v: unknown) => (typeof v === "string" ? v.toUpperCase() : v);
 const typeQuery = z.preprocess(enMajuscules, z.enum(TYPES)).optional();
 const genreQuery = z.preprocess(enMajuscules, z.enum(GENRES)).optional();
-
-/** Paramètre :id dans l'URL */
-const MESSAGE_ID = "L'identifiant doit être un entier positif.";
-export const idParamsSchema = z.object({
-  id: z.coerce.number({ error: MESSAGE_ID }).int({ error: MESSAGE_ID }).positive({ error: MESSAGE_ID }),
-});
 
 /** Corps de POST et PUT /api/oeuvres (mêmes règles que le formulaire Angular) */
 export const oeuvreInputSchema = z
@@ -78,8 +68,7 @@ export const listeQuerySchema = z.object({
   ...filtres,
   q: z.string().trim().min(1).optional(),
   tri: z.enum(["titre", "annee", "recent"]).default("titre"),
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(12),
+  ...pagination,
 });
 
 /** Query de GET /api/oeuvres/classement */
