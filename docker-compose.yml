@@ -1,11 +1,17 @@
-# Orchestration de CinéTunis Rank.
-# Pour l'instant : seulement la base de données PostgreSQL.
-# Les services « api » et « frontend » seront ajoutés dans la phase Docker (feature/docker).
+# Orchestration de CinéTunis Rank : base de données + API + frontend.
 #
-# Lancement : docker compose up -d db
+# Lancement (depuis la racine du projet) :
+#   copy .env.example .env      (Windows)   ou   cp .env.example .env   (Linux/macOS)
+#   docker compose up --build
+#
+# Puis :  application  http://localhost:4200
+#         API          http://localhost:5000/api
+#         Swagger UI   http://localhost:5000/api-docs
+#
 # Les variables viennent du fichier .env à la racine (copié depuis .env.example).
 
 services:
+  # ---------- Base de données PostgreSQL ----------
   db:
     image: postgres:16-alpine
     container_name: cinetunis-db
@@ -17,12 +23,47 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data # les données survivent à l'arrêt des conteneurs
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # ---------- API Node.js / Express / Prisma ----------
+  api:
+    build: ./backend
+    container_name: cinetunis-api
+    restart: unless-stopped
+    environment:
+      # « db » est le nom du service ci-dessus : Docker le résout en adresse du conteneur
+      DATABASE_URL: ${DATABASE_URL}
+      PORT: 5000
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
+      CORS_ORIGIN: ${CORS_ORIGIN}
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy # attend que PostgreSQL accepte les connexions
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  # ---------- Frontend Angular servi par Nginx ----------
+  frontend:
+    build: ./frontend
+    container_name: cinetunis-frontend
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   pgdata:

@@ -4,7 +4,7 @@ Application web pour découvrir, noter et classer les films et séries tunisiens
 
 Projet individuel du module **Développement Angular** : frontend Angular, API REST documentée avec Swagger UI, déploiement avec Docker.
 
-> Statut : l'API REST est terminée et documentée. Le frontend Angular et le déploiement Docker complet arrivent dans les phases suivantes.
+> Statut : application complète (API documentée, frontend Angular, tests unitaires) et lancée entièrement avec Docker Compose.
 
 ## Fonctionnalités
 
@@ -36,11 +36,23 @@ Projet individuel du module **Développement Angular** : frontend Angular, API R
 ## Lancement
 
 ```bash
-git clone https://github.com/<votre-compte>/cinetunis-rank.git
+git clone https://github.com/meriemlamti/cinetunis-rank.git
 cd cinetunis-rank
-cp .env.example .env
+cp .env.example .env          # Windows (cmd) : copy .env.example .env
 docker compose up --build
 ```
+
+Au premier lancement, trois conteneurs démarrent dans l'ordre :
+
+| Conteneur | Image | Rôle |
+| --- | --- | --- |
+| `cinetunis-db` | `postgres:16-alpine` | Base de données (volume `pgdata` : les données sont conservées) |
+| `cinetunis-api` | `backend/Dockerfile` (build en 2 étapes) | Applique les migrations, remplit la base si elle est vide, puis lance l'API |
+| `cinetunis-frontend` | `frontend/Dockerfile` (multi-stage Node puis Nginx) | Sert l'application Angular et transmet `/api` à l'API |
+
+L'API attend que la base soit prête (`healthcheck`), et le frontend attend que l'API réponde. Ensuite, ouvrir http://localhost:4200.
+
+Arrêter : `docker compose down`. Repartir d'une base vide : `docker compose down -v`.
 
 ## Développement de l'API (en local)
 
@@ -153,7 +165,7 @@ npm test -- --watch=false
 ```
 cinetunis-rank/
 ├── README.md
-├── docker-compose.yml   base PostgreSQL (API et frontend à venir)
+├── docker-compose.yml   base + API + frontend
 ├── .env.example
 ├── frontend/            Angular + Dockerfile
 ├── backend/             API + Dockerfile
