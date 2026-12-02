@@ -1,0 +1,46 @@
+<div class="page">
+  @if (profil.error()) {
+    <p class="etat erreur">Impossible de charger votre profil.</p>
+  } @else if (profil.value(); as p) {
+    <header class="identite">
+      <div class="avatar">{{ p.pseudo.charAt(0).toUpperCase() }}</div>
+      <div>
+        <h1 class="titre-page">{{ p.pseudo }}</h1>
+        <p class="details">
+          {{ p.email }} · membre depuis {{ p.createdAt | date: 'MMMM y' }}
+          @if (p.role === 'ADMIN') {
+            · <span class="badge-rouge">ADMIN</span>
+          }
+        </p>
+      </div>
+      <button class="btn btn-secondaire btn-petit deconnexion" type="button" (click)="auth.deconnecter()">Se déconnecter</button>
+    </header>
+
+    <div class="chiffres">
+      <div><strong>{{ p.nbAvis }}</strong> avis publiés</div>
+      <div><strong>{{ p.nbWatchlist }}</strong> œuvres dans ma liste</div>
+    </div>
+
+    <section>
+      <h2>Mes avis</h2>
+      @for (a of p.avis; track a.id) {
+        <a class="avis" [routerLink]="['/oeuvres', a.oeuvre.id]">
+          <div class="vignette" [style.background-image]="a.oeuvre.afficheUrl ? 'url(' + a.oeuvre.afficheUrl + ')' : 'none'"></div>
+          <div class="texte">
+            <div class="haut">
+              <strong>{{ a.oeuvre.titre }}</strong>
+              <span class="meta">{{ a.oeuvre.type | libelle }} · {{ a.oeuvre.annee }}</span>
+              <span class="etoiles">{{ a.note | etoiles }}</span>
+            </div>
+            <p>{{ a.commentaire }}</p>
+            <span class="meta">{{ a.dateCreation | date: 'longDate' }}</span>
+          </div>
+        </a>
+      } @empty {
+        <p class="vide">Vous n'avez encore donné aucun avis. <a routerLink="/catalogue">Parcourir le catalogue</a></p>
+      }
+    </section>
+  } @else {
+    <p class="etat chargement" aria-label="Chargement"></p>
+  }
+</div>

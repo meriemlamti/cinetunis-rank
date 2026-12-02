@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard, invitesGuard } from './core/guards/auth.guards';
 
 /**
  * Routes de l'application.
@@ -28,6 +29,25 @@ export const routes: Routes = [
   {
     path: 'personnes/:id',
     loadComponent: () => import('./pages/fiche-personne/fiche-personne').then((m) => m.FichePersonne),
+  },
+  {
+    path: 'connexion',
+    title: 'Connexion – CinéTunis Rank',
+    canActivate: [invitesGuard],
+    loadComponent: () => import('./pages/connexion/connexion').then((m) => m.Connexion),
+  },
+  {
+    path: 'inscription',
+    title: 'Créer un compte – CinéTunis Rank',
+    canActivate: [invitesGuard],
+    loadComponent: () => import('./pages/inscription/inscription').then((m) => m.Inscription),
+  },
+  {
+    path: 'profil',
+    title: 'Mon profil – CinéTunis Rank',
+    // Guard : il faut être connecté, sinon redirection vers /connexion
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/profil/profil').then((m) => m.Profil),
   },
   {
     path: '**',

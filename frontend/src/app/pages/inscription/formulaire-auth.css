@@ -1,0 +1,22 @@
+/* Style commun aux pages connexion et inscription */
+.fond-auth {
+  min-height: 90vh; display: grid; place-items: center;
+  background: radial-gradient(ellipse at 30% 20%, #3a2410 0%, transparent 55%), radial-gradient(ellipse at 80% 90%, #1f2f4c 0%, transparent 55%);
+}
+.carte-auth {
+  width: min(420px, 100%); display: flex; flex-direction: column;
+  background: rgba(20, 20, 24, .92); border: 1px solid var(--bord); border-radius: 12px; padding: 34px 32px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
+}
+h1 { font-family: var(--police-titre); font-size: 32px; margin-bottom: 22px; }
+label { font-size: 14px; color: var(--texte-doux); margin: 14px 0 6px; }
+.champ { width: 100%; font-size: 15px; padding: 11px 12px; }
+.champ.invalide { border-color: var(--rouge); }
+.erreur { color: #ff8a8a; font-size: 13px; margin-top: 5px; }
+.aide { color: var(--texte-doux); font-size: 12px; margin-top: 5px; }
+.alerte { background: rgba(200, 16, 46, .15); border: 1px solid var(--rouge); color: #ffb3b3; padding: 10px 12px; border-radius: var(--rayon); font-size: 14px; margin-bottom: 6px; }
+.info { background: rgba(232, 176, 75, .12); border: 1px solid var(--accent); color: var(--accent); padding: 10px 12px; border-radius: var(--rayon); font-size: 14px; margin-bottom: 6px; }
+.btn { justify-content: center; margin-top: 26px; }
+.bas { margin-top: 18px; font-size: 14px; color: var(--texte-doux); text-align: center; }
+.bas a { color: var(--accent); }
+.bas a:hover { text-decoration: underline; }

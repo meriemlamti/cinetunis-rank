@@ -11,4 +11,15 @@
   <form class="droite" role="search" (submit)="$event.preventDefault(); rechercher(recherche.value)">
     <input #recherche class="recherche" type="search" placeholder="Rechercher un titre…" aria-label="Rechercher un titre" />
   </form>
+
+  <!-- Le menu change tout seul à la connexion / déconnexion : il lit les Signals de AuthService -->
+  @if (auth.utilisateur(); as u) {
+    <a routerLink="/profil" class="compte" [title]="'Mon profil (' + u.pseudo + ')'">
+      <span class="avatar">{{ u.pseudo.charAt(0).toUpperCase() }}</span>
+      <span class="pseudo">{{ u.pseudo }}</span>
+    </a>
+    <button type="button" class="lien-deconnexion" (click)="auth.deconnecter()">Déconnexion</button>
+  } @else {
+    <a routerLink="/connexion" class="btn-connexion">Se connecter</a>
+  }
 </nav>

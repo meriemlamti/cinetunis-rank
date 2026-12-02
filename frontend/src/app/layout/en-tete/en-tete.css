@@ -20,8 +20,16 @@ ul a:hover, ul a.actif { color: var(--texte); font-weight: 600; }
 }
 .recherche:focus { outline: none; border-color: var(--accent); }
 
+.btn-connexion { background: var(--accent); color: #111; padding: 7px 16px; border-radius: var(--rayon); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.compte { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #111; display: grid; place-items: center; font-weight: 700; }
+.compte:hover .pseudo { color: var(--accent); }
+.lien-deconnexion { background: none; border: none; color: var(--texte-doux); font-size: 13px; cursor: pointer; }
+.lien-deconnexion:hover { color: var(--texte); }
+
 @media (max-width: 760px) {
   .nav { gap: 16px; }
+  .pseudo, .lien-deconnexion { display: none; }
   ul { gap: 12px; font-size: 13px; }
   .recherche { width: 130px; }
 }

@@ -1,0 +1,32 @@
+<div class="page fond-auth">
+  <form class="carte-auth" [formGroup]="form" (ngSubmit)="envoyer()" novalidate>
+    <h1>Se connecter</h1>
+
+    @if (expire()) {
+      <p class="info">Votre session a expiré, reconnectez-vous.</p>
+    }
+    @if (erreurServeur()) {
+      <p class="alerte" role="alert">{{ erreurServeur() }}</p>
+    }
+
+    <label for="email">Email</label>
+    <input id="email" class="champ" type="email" formControlName="email" autocomplete="email"
+           [class.invalide]="messageErreur(form.controls.email)" />
+    @if (messageErreur(form.controls.email); as msg) {
+      <span class="erreur">{{ msg }}</span>
+    }
+
+    <label for="motDePasse">Mot de passe</label>
+    <input id="motDePasse" class="champ" type="password" formControlName="motDePasse" autocomplete="current-password"
+           [class.invalide]="messageErreur(form.controls.motDePasse)" />
+    @if (messageErreur(form.controls.motDePasse); as msg) {
+      <span class="erreur">{{ msg }}</span>
+    }
+
+    <button class="btn btn-accent" type="submit" [disabled]="envoiEnCours()">
+      {{ envoiEnCours() ? 'Connexion…' : 'Se connecter' }}
+    </button>
+
+    <p class="bas">Pas encore de compte ? <a routerLink="/inscription" [queryParams]="retour() ? { retour: retour() } : {}">Créer un compte</a></p>
+  </form>
+</div>

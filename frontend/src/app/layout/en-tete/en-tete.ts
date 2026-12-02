@@ -1,5 +1,6 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../core/services/auth.service';
 
 /** Barre de navigation fixe en haut de toutes les pages. */
 @Component({
@@ -10,6 +11,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 })
 export class EnTete {
   private readonly router = inject(Router);
+  protected readonly auth = inject(AuthService);
 
   /** Devient vrai quand on a défilé : la barre passe d'un dégradé à un fond opaque */
   protected readonly opaque = signal(false);
