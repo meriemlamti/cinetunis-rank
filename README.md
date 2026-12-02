@@ -116,6 +116,26 @@ npm install
 npm start                             # application sur http://localhost:4200
 ```
 
+## Tests unitaires (frontend)
+
+```bash
+cd frontend
+npm test -- --watch=false
+```
+
+48 tests (Vitest) :
+
+| Fichier | Ce qui est testé |
+| --- | --- |
+| `core/services/oeuvre.service.spec.ts` | Service : requêtes HTTP du CRUD (méthode, URL, paramètres, corps) avec `HttpTestingController` |
+| `core/services/auth.service.spec.ts` | Service : connexion, déconnexion, Signals et token dans le localStorage |
+| `core/interceptors/auth.interceptor.spec.ts` | Intercepteur : header `Authorization` ajouté seulement vers l'API |
+| `core/guards/auth.guards.spec.ts` | Guards : redirections selon la connexion et le rôle |
+| `shared/components/notation-etoiles/notation-etoiles.spec.ts` | Composant : étoiles cliquables dans un formulaire réactif |
+| `shared/components/carte-oeuvre/carte-oeuvre.spec.ts` | Composant : affichage selon les inputs |
+| `shared/pipes/pipes.spec.ts` | Pipes `etoiles`, `duree`, `libelle` |
+| `shared/validators/validateurs.spec.ts` | Validateurs personnalisés |
+
 ## URL d'accès
 
 | Service | URL |
