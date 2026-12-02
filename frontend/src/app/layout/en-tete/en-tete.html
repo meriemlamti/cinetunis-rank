@@ -1,0 +1,14 @@
+<nav class="nav" [class.opaque]="opaque()">
+  <a routerLink="/" class="logo" aria-label="CinéTunis Rank, accueil">Ciné<span>Tunis</span></a>
+
+  <ul>
+    <li><a routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }">Accueil</a></li>
+    <li><a routerLink="/catalogue" [queryParams]="{ type: 'FILM' }">Films</a></li>
+    <li><a routerLink="/catalogue" [queryParams]="{ type: 'SERIE' }">Séries</a></li>
+    <li><a routerLink="/classement" routerLinkActive="actif">Classement</a></li>
+  </ul>
+
+  <form class="droite" role="search" (submit)="$event.preventDefault(); rechercher(recherche.value)">
+    <input #recherche class="recherche" type="search" placeholder="Rechercher un titre…" aria-label="Rechercher un titre" />
+  </form>
+</nav>

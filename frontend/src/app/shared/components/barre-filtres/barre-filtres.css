@@ -1,0 +1,12 @@
+.barre { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 28px; }
+
+.types { display: flex; background: #18181c; border: 1px solid var(--bord); border-radius: 999px; padding: 3px; }
+.types button {
+  background: none; border: none; cursor: pointer; padding: 7px 16px; border-radius: 999px;
+  font-size: 14px; color: var(--texte-doux);
+}
+.types button.actif { background: var(--accent); color: #111; font-weight: 600; }
+.types button:not(.actif):hover { color: var(--texte); }
+
+.effacer { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 14px; }
+.effacer:hover { text-decoration: underline; }

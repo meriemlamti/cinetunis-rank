@@ -1,0 +1,25 @@
+<section class="rangee" [class.top10]="numerotee()">
+  <h2>
+    {{ titre() }}
+    @if (lien()) {
+      <a [routerLink]="lien()" [queryParams]="lienParams()">Tout voir ›</a>
+    }
+  </h2>
+
+  <div class="piste-conteneur">
+    <button class="fleche g" type="button" aria-label="Précédent" (click)="defiler(-1)">‹</button>
+
+    <div class="piste" #piste>
+      @for (oeuvre of oeuvres(); track oeuvre.id; let i = $index) {
+        <div class="element">
+          @if (numerotee()) {
+            <span class="chiffre" aria-hidden="true">{{ i + 1 }}</span>
+          }
+          <app-carte-oeuvre [oeuvre]="oeuvre" />
+        </div>
+      }
+    </div>
+
+    <button class="fleche d" type="button" aria-label="Suivant" (click)="defiler(1)">›</button>
+  </div>
+</section>

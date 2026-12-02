@@ -1,0 +1,18 @@
+.identite { display: flex; gap: 34px; align-items: center; margin-bottom: 46px; max-width: 900px; }
+.photo {
+  flex: 0 0 auto; width: 170px; height: 170px; border-radius: 50%; background: #2c2c33 center / cover;
+  border: 3px solid var(--accent); display: grid; place-items: center;
+  font-family: var(--police-titre); font-size: 52px; font-weight: bold; color: var(--texte-doux);
+}
+.role { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+.naissance { color: var(--texte-doux); margin-bottom: 10px; }
+.bio { line-height: 1.6; color: #ddd; }
+
+section { margin-bottom: 44px; }
+h2 { font-size: 22px; margin-bottom: 18px; }
+h2 small { font-size: 14px; color: var(--texte-doux); font-weight: 400; margin-left: 8px; }
+
+@media (max-width: 760px) {
+  .identite { flex-direction: column; align-items: flex-start; }
+  .photo { width: 120px; height: 120px; font-size: 38px; }
+}

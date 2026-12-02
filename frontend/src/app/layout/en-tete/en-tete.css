@@ -1,0 +1,27 @@
+.nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 20;
+  display: flex; align-items: center; gap: 32px; padding: 16px var(--marge);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, .85), transparent);
+  transition: background .3s;
+}
+.nav.opaque { background: var(--fond); box-shadow: 0 2px 12px rgba(0, 0, 0, .5); }
+
+.logo { font-family: var(--police-titre); font-size: 28px; font-weight: bold; color: var(--accent); letter-spacing: 1px; }
+.logo span { color: var(--texte); }
+
+ul { display: flex; gap: 22px; list-style: none; font-size: 15px; }
+ul a { color: var(--texte-doux); transition: color .2s; }
+ul a:hover, ul a.actif { color: var(--texte); font-weight: 600; }
+
+.droite { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+.recherche {
+  background: rgba(0, 0, 0, .6); border: 1px solid #555; color: var(--texte);
+  padding: 7px 12px; border-radius: var(--rayon); width: 230px; font-size: 14px;
+}
+.recherche:focus { outline: none; border-color: var(--accent); }
+
+@media (max-width: 760px) {
+  .nav { gap: 16px; }
+  ul { gap: 12px; font-size: 13px; }
+  .recherche { width: 130px; }
+}

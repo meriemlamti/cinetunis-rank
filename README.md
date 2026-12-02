@@ -20,7 +20,7 @@ Projet individuel du module **Développement Angular** : frontend Angular, API R
 
 | Couche | Technologie |
 | --- | --- |
-| Frontend | Angular 19, TypeScript |
+| Frontend | Angular 22 (standalone, Signals), TypeScript |
 | Backend | Node.js 22+, Express 5, TypeScript, Prisma 6 |
 | Validation | zod |
 | Sécurité | JWT (jsonwebtoken), mots de passe hachés avec bcrypt |
@@ -105,6 +105,16 @@ Toutes les erreurs ont le même format :
 ```
 
 Codes utilisés : 200, 201 (création, avec l'en-tête `Location`), 204 (suppression), 400 (données invalides), 401 (non connecté), 403 (pas le droit), 404 (introuvable), 409 (conflit : doublon, suppression impossible).
+
+## Développement du frontend (en local)
+
+Avec l'API lancée (section précédente), dans un deuxième terminal :
+
+```bash
+cd frontend
+npm install
+npm start                             # application sur http://localhost:4200
+```
 
 ## URL d'accès
 

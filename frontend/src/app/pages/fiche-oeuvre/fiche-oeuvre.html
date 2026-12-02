@@ -1,0 +1,137 @@
+@if (oeuvre.error()) {
+  <div class="page">
+    <h1 class="titre-page">Œuvre introuvable</h1>
+    <p class="sous-titre">Cette œuvre n'existe pas ou a été supprimée.</p>
+    <a class="btn btn-accent" routerLink="/catalogue">Retour au catalogue</a>
+  </div>
+} @else if (oeuvre.value(); as o) {
+  <header class="entete" [style.background-image]="fond()" [class.sans-fond]="!o.imageFondUrl">
+    <div class="entete-contenu">
+      @if (o.afficheUrl) {
+        <img class="affiche" [src]="o.afficheUrl" [alt]="'Affiche de ' + o.titre" />
+      }
+      <div>
+        <div class="fil">
+          <a routerLink="/catalogue" [queryParams]="{ type: o.type }">{{ o.type | libelle }}s</a> ›
+          <a routerLink="/catalogue" [queryParams]="{ genre: o.genre }">{{ o.genre | libelle }}</a>
+        </div>
+        <h1>{{ o.titre }}</h1>
+        @if (o.titreOriginal) {
+          <div class="titre-original" lang="ar">{{ o.titreOriginal }}</div>
+        }
+        <div class="meta">
+          @if (o.noteMoyenne !== null) {
+            <span class="note-or">★ {{ o.noteMoyenne | number: '1.1-1' }}</span>
+            <span class="point">•</span>
+          }
+          <span>{{ o.annee }}</span>
+          <span class="point">•</span>
+          @if (o.dureeMinutes) {
+            <span>{{ o.dureeMinutes | duree }}</span>
+          } @else if (o.nbEpisodes) {
+            <span>{{ o.nbEpisodes }} épisodes</span>
+          }
+          <span class="tag">{{ o.genre | libelle }}</span>
+        </div>
+        <p class="synopsis">{{ o.synopsis }}</p>
+        <p class="realisation">
+          Réalisation :
+          <a [routerLink]="['/personnes', o.realisateur.id]">{{ o.realisateur.prenom }} {{ o.realisateur.nom }}</a>
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <div class="contenu">
+    <!-- Note moyenne et répartition -->
+    <section>
+      <h2>Note des spectateurs</h2>
+      <div class="bloc-note">
+        <div class="moyenne">
+          @if (o.noteMoyenne !== null) {
+            <div class="chiffre">{{ o.noteMoyenne | number: '1.1-1' }}<span>/5</span></div>
+          } @else {
+            <div class="chiffre">–</div>
+          }
+          <div class="etoiles">{{ o.noteMoyenne | etoiles }}</div>
+          <div class="nb">{{ o.nbAvis }} avis</div>
+        </div>
+        <div class="repartition">
+          @for (ligne of repartition(); track ligne.note) {
+            <div class="barre-ligne">
+              <span>{{ ligne.note }} ★</span>
+              <div class="barre" role="img" [attr.aria-label]="ligne.pourcent + ' % des avis'">
+                <div [style.width.%]="ligne.pourcent"></div>
+              </div>
+              <span>{{ ligne.nb }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Distribution -->
+    @if (o.acteurs.length) {
+      <section>
+        <h2>Distribution</h2>
+        <div class="personnes">
+          @for (a of o.acteurs; track a.id) {
+            <a class="personne" [routerLink]="['/personnes', a.id]">
+              <div class="photo" [style.background-image]="a.photoUrl ? 'url(' + a.photoUrl + ')' : 'none'">
+                @if (!a.photoUrl) {
+                  {{ a.prenom.charAt(0) }}{{ a.nom.charAt(0) }}
+                }
+              </div>
+              <div class="nom">{{ a.prenom }} {{ a.nom }}</div>
+              @if (a.personnage) {
+                <div class="role">{{ a.personnage }}</div>
+              }
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Avis -->
+    <section>
+      <h2>
+        Avis <small>{{ o.nbAvis }}</small>
+        @if (o.nbAvis > 1) {
+          <span class="tri">
+            <button type="button" [class.actif]="triAvis() === 'recent'" (click)="triAvis.set('recent'); pageAvis.set(1)">Plus récents</button>
+            <button type="button" [class.actif]="triAvis() === 'note'" (click)="triAvis.set('note'); pageAvis.set(1)">Mieux notés</button>
+          </span>
+        }
+      </h2>
+
+      @if (avis.hasValue()) {
+        @let page = avis.value();
+        @for (a of page.data; track a.id) {
+          <article class="avis">
+            <div class="avis-haut">
+              <span class="avatar" [style.background]="couleur(a.utilisateur.pseudo)">{{ initiale(a.utilisateur.pseudo) }}</span>
+              <div>
+                <div class="pseudo">{{ a.utilisateur.pseudo }}</div>
+                <div class="date">{{ a.dateCreation | date: 'longDate' }}</div>
+              </div>
+              <span class="etoiles" [attr.aria-label]="a.note + ' sur 5'">{{ a.note | etoiles }}</span>
+            </div>
+            <p>{{ a.commentaire }}</p>
+          </article>
+        } @empty {
+          <p class="vide">Aucun avis pour le moment.</p>
+        }
+
+        @if (page.totalPages > 1) {
+          <div class="pages-avis">
+            <button class="btn btn-secondaire btn-petit" type="button" [disabled]="page.page <= 1" (click)="pageAvis.set(page.page - 1)">‹</button>
+            <span>{{ page.page }} / {{ page.totalPages }}</span>
+            <button class="btn btn-secondaire btn-petit" type="button" [disabled]="page.page >= page.totalPages" (click)="pageAvis.set(page.page + 1)">›</button>
+          </div>
+        }
+      }
+    </section>
+  </div>
+} @else {
+  <p class="etat chargement page" aria-label="Chargement"></p>
+}

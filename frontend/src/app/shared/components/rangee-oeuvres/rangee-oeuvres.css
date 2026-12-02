@@ -1,0 +1,37 @@
+.rangee { margin-bottom: 34px; }
+h2 { font-size: 21px; font-weight: 600; padding: 0 var(--marge); margin-bottom: 4px; display: flex; align-items: baseline; gap: 12px; }
+h2 a { font-size: 13px; color: var(--accent); opacity: 0; transition: opacity .2s; }
+.rangee:hover h2 a, h2 a:focus-visible { opacity: 1; }
+
+.piste-conteneur { position: relative; }
+.piste {
+  display: flex; gap: 10px; overflow-x: auto; scroll-behavior: smooth;
+  padding: 18px var(--marge) 26px; scrollbar-width: none;
+}
+.piste::-webkit-scrollbar { display: none; }
+
+.element { flex: 0 0 auto; display: flex; align-items: flex-end; }
+app-carte-oeuvre { width: 190px; }
+
+.fleche {
+  position: absolute; top: 18px; bottom: 26px; width: var(--marge); min-width: 34px; z-index: 5;
+  background: rgba(0, 0, 0, .55); border: none; color: #fff; font-size: 34px; cursor: pointer;
+  opacity: 0; transition: opacity .2s;
+}
+.piste-conteneur:hover .fleche, .fleche:focus-visible { opacity: 1; }
+.fleche.g { left: 0; }
+.fleche.d { right: 0; }
+
+/* Top 10 : grand chiffre à gauche de l'affiche */
+.top10 .piste { gap: 26px; }
+.top10 app-carte-oeuvre { width: 145px; }
+.chiffre {
+  font-family: var(--police-titre); font-weight: 900; font-size: 165px; line-height: .72;
+  color: var(--fond); -webkit-text-stroke: 3px #777; margin-right: -14px; letter-spacing: -8px;
+}
+
+@media (max-width: 760px) {
+  app-carte-oeuvre { width: 135px; }
+  .top10 app-carte-oeuvre { width: 110px; }
+  .chiffre { font-size: 125px; }
+}

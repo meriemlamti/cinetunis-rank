@@ -1,0 +1,36 @@
+<div class="page">
+  <h1 class="titre-page">{{ titre() }}</h1>
+  <p class="sous-titre">
+    @if (q()) {
+      Résultats pour « {{ q() }} » ·
+    }
+    @if (resultats.hasValue()) {
+      {{ resultats.value().total }} œuvre{{ resultats.value().total > 1 ? 's' : '' }}
+    }
+  </p>
+
+  <!-- @Input [filtres] vers l'enfant, @Output (filtresChange) vers le parent -->
+  <app-barre-filtres [filtres]="filtres()" (filtresChange)="appliquer($event)" />
+
+  @if (resultats.error()) {
+    <p class="etat erreur">Impossible de charger le catalogue. Vérifiez que l'API est démarrée.</p>
+  } @else if (resultats.value(); as r) {
+    <div class="grille-cartes" [class.recharge]="resultats.isLoading()">
+      @for (oeuvre of r.data; track oeuvre.id) {
+        <app-carte-oeuvre [oeuvre]="oeuvre" />
+      } @empty {
+        <p class="etat vide">Aucune œuvre ne correspond à ces critères.</p>
+      }
+    </div>
+
+    @if (r.totalPages > 1) {
+      <nav class="pagination" aria-label="Pages">
+        <button class="btn btn-secondaire btn-petit" type="button" [disabled]="r.page <= 1" (click)="allerPage(r.page - 1)">‹ Précédente</button>
+        <span>Page {{ r.page }} / {{ r.totalPages }}</span>
+        <button class="btn btn-secondaire btn-petit" type="button" [disabled]="r.page >= r.totalPages" (click)="allerPage(r.page + 1)">Suivante ›</button>
+      </nav>
+    }
+  } @else {
+    <p class="etat chargement" aria-label="Chargement"></p>
+  }
+</div>

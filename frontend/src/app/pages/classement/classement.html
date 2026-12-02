@@ -1,0 +1,40 @@
+<div class="page">
+  <h1 class="titre-page">Classement</h1>
+  <p class="sous-titre">Les œuvres tunisiennes les mieux notées par les spectateurs (au moins 3 avis).</p>
+
+  <app-barre-filtres [filtres]="filtres()" [complet]="false" (filtresChange)="appliquer($event)" />
+
+  @if (lignes.error()) {
+    <p class="etat erreur">Impossible de charger le classement. Vérifiez que l'API est démarrée.</p>
+  } @else if (lignes.value(); as liste) {
+    <ol class="liste" [class.recharge]="lignes.isLoading()">
+      @for (l of liste; track l.oeuvre.id) {
+        <li class="ligne" [class.podium]="l.rang <= 3">
+          <span class="rang">{{ l.rang }}</span>
+          <a [routerLink]="['/oeuvres', l.oeuvre.id]" class="vignette" [style.background-image]="l.oeuvre.afficheUrl ? 'url(' + l.oeuvre.afficheUrl + ')' : 'none'" [attr.aria-label]="l.oeuvre.titre"></a>
+          <div class="infos">
+            <a [routerLink]="['/oeuvres', l.oeuvre.id]" class="titre">{{ l.oeuvre.titre }}</a>
+            <div class="details">
+              {{ l.oeuvre.type | libelle }} · {{ l.oeuvre.annee }} · {{ l.oeuvre.genre | libelle }}
+              @if (l.oeuvre.dureeMinutes) {
+                · {{ l.oeuvre.dureeMinutes | duree }}
+              } @else if (l.oeuvre.nbEpisodes) {
+                · {{ l.oeuvre.nbEpisodes }} épisodes
+              }
+            </div>
+            <div class="details">{{ l.oeuvre.realisateur.prenom }} {{ l.oeuvre.realisateur.nom }}</div>
+          </div>
+          <div class="note">
+            <div class="valeur">{{ l.noteMoyenne | number: '1.2-2' }}</div>
+            <div class="etoiles">{{ l.noteMoyenne | etoiles }}</div>
+            <div class="nb">{{ l.nbAvis }} avis</div>
+          </div>
+        </li>
+      } @empty {
+        <li class="etat">Aucune œuvre n'a encore assez d'avis pour être classée avec ces filtres.</li>
+      }
+    </ol>
+  } @else {
+    <p class="etat chargement" aria-label="Chargement"></p>
+  }
+</div>

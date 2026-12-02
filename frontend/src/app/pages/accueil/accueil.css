@@ -1,0 +1,24 @@
+/* ----- Bannière avec image de fond ----- */
+.hero {
+  position: relative; height: 85vh; min-height: 520px;
+  display: flex; align-items: center; padding: 0 var(--marge);
+  background-color: #1a1210; background-position: center 25%; background-size: cover; background-repeat: no-repeat;
+}
+/* Sans image horizontale, l'affiche verticale est étirée : on la place à droite */
+.hero.sans-fond { background-size: auto 130%; background-position: right 10% center; }
+.hero::after { /* dégradés pour que le texte reste lisible et que le bas se fonde dans la page */
+  content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(to right, rgba(13, 13, 15, .97) 0%, rgba(13, 13, 15, .6) 45%, transparent 75%),
+    linear-gradient(to top, var(--fond) 0%, transparent 30%);
+}
+.hero-contenu { position: relative; z-index: 1; max-width: 580px; }
+.badge { font-size: 13px; letter-spacing: 3px; color: var(--accent); font-weight: 700; margin-bottom: 14px; text-transform: uppercase; }
+h1 { font-family: var(--police-titre); font-size: clamp(40px, 6vw, 72px); line-height: 1.05; margin-bottom: 14px; }
+.meta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; color: var(--texte-doux); font-size: 15px; margin-bottom: 16px; }
+p { font-size: 17px; line-height: 1.5; color: #ddd; margin-bottom: 26px;
+  display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* Les rangées remontent légèrement sur la bannière */
+.rangees { position: relative; z-index: 2; margin-top: -110px; padding-bottom: 30px; }

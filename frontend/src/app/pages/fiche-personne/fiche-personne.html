@@ -1,0 +1,53 @@
+<div class="page">
+  @if (personne.error()) {
+    <h1 class="titre-page">Personne introuvable</h1>
+    <p class="sous-titre">Cette fiche n'existe pas ou a été supprimée.</p>
+    <a class="btn btn-accent" routerLink="/">Retour à l'accueil</a>
+  } @else if (personne.value(); as p) {
+    <header class="identite">
+      <div class="photo" [style.background-image]="p.photoUrl ? 'url(' + p.photoUrl + ')' : 'none'">
+        @if (!p.photoUrl) {
+          {{ initiales() }}
+        }
+      </div>
+      <div>
+        <div class="role">{{ p.role | libelle }}</div>
+        <h1 class="titre-page">{{ p.prenom }} {{ p.nom }}</h1>
+        @if (p.dateNaissance) {
+          <p class="naissance">Né(e) le {{ p.dateNaissance | date: 'longDate' : 'UTC' }}</p>
+        }
+        @if (p.biographie) {
+          <p class="bio">{{ p.biographie }}</p>
+        }
+      </div>
+    </header>
+
+    @if (p.filmographie.realisations.length) {
+      <section>
+        <h2>Réalisations <small>{{ p.filmographie.realisations.length }}</small></h2>
+        <div class="grille-cartes">
+          @for (o of p.filmographie.realisations; track o.id) {
+            <app-carte-oeuvre [oeuvre]="o" />
+          }
+        </div>
+      </section>
+    }
+
+    @if (p.filmographie.roles.length) {
+      <section>
+        <h2>Rôles <small>{{ p.filmographie.roles.length }}</small></h2>
+        <div class="grille-cartes">
+          @for (o of p.filmographie.roles; track o.id) {
+            <app-carte-oeuvre [oeuvre]="o" [legende]="o.personnage" />
+          }
+        </div>
+      </section>
+    }
+
+    @if (!p.filmographie.realisations.length && !p.filmographie.roles.length) {
+      <p class="etat">Aucune œuvre enregistrée pour cette personne.</p>
+    }
+  } @else {
+    <p class="etat chargement" aria-label="Chargement"></p>
+  }
+</div>
