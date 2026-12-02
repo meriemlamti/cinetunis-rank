@@ -1,0 +1,15 @@
+.bloc { background: var(--fond-carte); border: 1px solid var(--bord); border-radius: 10px; padding: 22px; }
+h3 { font-size: 18px; margin-bottom: 12px; }
+.texte { color: #ddd; line-height: 1.5; margin-bottom: 14px; }
+.mes-etoiles { color: var(--accent); font-size: 22px; letter-spacing: 3px; margin-bottom: 8px; }
+.label { display: block; font-size: 14px; color: var(--texte-doux); margin: 12px 0 6px; }
+textarea { width: 100%; resize: vertical; min-height: 110px; line-height: 1.5; }
+.champ.invalide { border-color: var(--rouge); }
+.sous-champ { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; margin-top: 5px; }
+.erreur { color: #ff8a8a; font-size: 13px; }
+.compteur { color: var(--texte-doux); white-space: nowrap; }
+.compteur.trop { color: #ff8a8a; }
+.alerte { background: rgba(200, 16, 46, .15); border: 1px solid var(--rouge); color: #ffb3b3; padding: 10px 12px; border-radius: var(--rayon); font-size: 14px; }
+.actions { display: flex; gap: 10px; margin-top: 16px; }
+.danger:hover { background: var(--rouge); opacity: 1; }
+.etat { padding: 20px 0; }

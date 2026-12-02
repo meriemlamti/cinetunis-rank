@@ -1,0 +1,10 @@
+<div class="etoiles" role="slider" tabindex="0" aria-label="Note" aria-valuemin="1" aria-valuemax="5"
+     [attr.aria-valuenow]="valeur() || null" [attr.aria-valuetext]="libelle()"
+     [class.desactive]="desactive()" (keydown)="clavier($event)" (mouseleave)="survol.set(0)">
+  @for (n of etoiles; track n) {
+    <button type="button" tabindex="-1" [class.on]="n <= affichee()" [style.font-size.px]="taille()"
+            [attr.aria-label]="n + ' étoile' + (n > 1 ? 's' : '')"
+            (mouseenter)="survol.set(n)" (click)="choisir(n)">★</button>
+  }
+</div>
+<div class="libelle">{{ libelle() }}</div>

@@ -66,10 +66,20 @@ h2 small { font-size: 14px; color: var(--texte-doux); font-weight: 400; }
 .avis p { line-height: 1.5; color: #ddd; }
 .vide { color: var(--texte-doux); }
 .pages-avis { display: flex; align-items: center; gap: 14px; color: var(--texte-doux); }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+
+/* Avis à gauche, formulaire à droite (il reste visible en défilant) */
+.avis-grille { display: grid; grid-template-columns: minmax(0, 760px) 360px; gap: 30px; align-items: start; scroll-margin-top: 90px; }
+.colonne-formulaire { grid-column: 2; grid-row: 1; position: sticky; top: 90px; }
+.colonne-avis { grid-column: 1; grid-row: 1; }
+.moderer { margin-top: 10px; background: none; border: none; color: var(--texte-doux); font-size: 13px; cursor: pointer; }
+.moderer:hover { color: #ff8a8a; }
 
 @media (max-width: 760px) {
   .entete-contenu { flex-direction: column; align-items: flex-start; }
   .affiche { width: 150px; }
   .bloc-note { grid-template-columns: 1fr; }
   .moyenne { border-right: none; padding-right: 0; }
+  .avis-grille { grid-template-columns: 1fr; }
+  .colonne-formulaire, .colonne-avis { grid-column: 1; grid-row: auto; position: static; }
 }

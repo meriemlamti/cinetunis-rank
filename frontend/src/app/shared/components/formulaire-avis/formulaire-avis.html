@@ -1,0 +1,53 @@
+<div class="bloc">
+  @if (!auth.estConnecte()) {
+    <h3>Votre avis</h3>
+    <p class="texte">Connectez-vous pour noter cette œuvre et partager votre avis.</p>
+    <a class="btn btn-accent btn-petit" routerLink="/connexion" [queryParams]="{ retour: router.url }">Se connecter</a>
+  } @else if (monAvis.isLoading()) {
+    <p class="etat chargement" aria-label="Chargement"></p>
+  } @else if (avisExistant() && !enEdition()) {
+    <!-- Avis déjà donné -->
+    @let a = avisExistant()!;
+    <h3>Votre avis</h3>
+    <div class="mes-etoiles">{{ a.note | etoiles }}</div>
+    <p class="texte">{{ a.commentaire }}</p>
+    <div class="actions">
+      <button class="btn btn-secondaire btn-petit" type="button" (click)="commencerEdition()">Modifier</button>
+      <button class="btn btn-secondaire btn-petit danger" type="button" (click)="supprimer()">Supprimer</button>
+    </div>
+  } @else if (!enEdition()) {
+    <h3>Votre avis</h3>
+    <p class="texte">Vous avez vu cette œuvre ? Donnez-lui une note.</p>
+    <button class="btn btn-accent btn-petit" type="button" (click)="commencerEdition()">★ Donner mon avis</button>
+  } @else {
+    <!-- Formulaire réactif : la note passe par le composant étoiles (ControlValueAccessor) -->
+    <form [formGroup]="form" (ngSubmit)="envoyer()" novalidate>
+      <h3>{{ avisExistant() ? 'Modifier mon avis' : 'Donner mon avis' }}</h3>
+
+      @if (erreurServeur()) {
+        <p class="alerte" role="alert">{{ erreurServeur() }}</p>
+      }
+
+      <span class="label">Votre note</span>
+      <app-notation-etoiles formControlName="note" />
+      @if (form.controls.note.touched && form.controls.note.invalid) {
+        <span class="erreur">Choisissez une note de 1 à 5 étoiles.</span>
+      }
+
+      <label for="commentaire" class="label">Votre commentaire</label>
+      <textarea id="commentaire" class="champ" formControlName="commentaire" rows="5"
+                placeholder="Qu'avez-vous pensé de cette œuvre ?" [class.invalide]="messageErreur(form.controls.commentaire)"></textarea>
+      <div class="sous-champ">
+        <span class="erreur">{{ messageErreur(form.controls.commentaire) }}</span>
+        <span class="compteur" [class.trop]="longueur().length > 500">{{ longueur().length }} / 500</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-accent btn-petit" type="submit" [disabled]="envoiEnCours()">
+          {{ envoiEnCours() ? 'Envoi…' : avisExistant() ? 'Enregistrer' : 'Publier' }}
+        </button>
+        <button class="btn btn-secondaire btn-petit" type="button" (click)="annuler()">Annuler</button>
+      </div>
+    </form>
+  }
+</div>
