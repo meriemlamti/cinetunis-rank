@@ -229,6 +229,13 @@ const commentaires: Record<number, string[]> = {
 };
 
 async function main() {
+  // Avec Docker, le seed est lancé à chaque démarrage du conteneur de l'API :
+  // SEED_SI_VIDE=true évite d'effacer les données (avis, comptes créés…) si la base est déjà remplie.
+  if (process.env.SEED_SI_VIDE === "true" && (await prisma.oeuvre.count()) > 0) {
+    console.log("La base contient déjà des données : seed ignoré.");
+    return;
+  }
+
   console.log("Nettoyage de la base…");
   await prisma.watchlist.deleteMany();
   await prisma.avis.deleteMany();

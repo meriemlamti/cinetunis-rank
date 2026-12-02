@@ -1,0 +1,11 @@
+# Fichiers à ne pas envoyer à Docker pendant le build
+node_modules
+dist
+.env
+.env.*
+!.env.example
+npm-debug.log*
+.vscode
+.idea
+Dockerfile
+.dockerignore
