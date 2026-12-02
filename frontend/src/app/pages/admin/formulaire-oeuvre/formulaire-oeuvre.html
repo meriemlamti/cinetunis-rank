@@ -1,0 +1,159 @@
+<div class="page">
+  <p class="sur-titre"><a routerLink="/admin/oeuvres">Espace administrateur › Œuvres</a></p>
+  <h1 class="titre-page">{{ modification() ? 'Modifier une œuvre' : 'Nouvelle œuvre' }}</h1>
+
+  @if (chargement()) {
+    <p class="etat chargement" aria-label="Chargement"></p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="envoyer()" novalidate class="grille">
+      <div class="colonne-principale">
+        @if (erreurServeur()) {
+          <p class="alerte" role="alert">{{ erreurServeur() }}</p>
+        }
+
+        <!-- ===== Informations ===== -->
+        <fieldset>
+          <legend>Informations</legend>
+
+          <div class="ligne">
+            <div class="champ-bloc large">
+              <label for="titre">Titre *</label>
+              <input id="titre" class="champ" formControlName="titre" [class.invalide]="messageErreur(form.controls.titre)" />
+              <span class="erreur">{{ messageErreur(form.controls.titre) }}</span>
+            </div>
+            <div class="champ-bloc large">
+              <label for="titreOriginal">Titre original (arabe)</label>
+              <input id="titreOriginal" class="champ" formControlName="titreOriginal" dir="auto" />
+              <span class="erreur">{{ messageErreur(form.controls.titreOriginal) }}</span>
+            </div>
+          </div>
+
+          <div class="ligne">
+            <div class="champ-bloc">
+              <span class="label">Type *</span>
+              <div class="choix-type" role="radiogroup" aria-label="Type">
+                <label [class.actif]="type() === 'FILM'"><input type="radio" formControlName="type" value="FILM" /> Film</label>
+                <label [class.actif]="type() === 'SERIE'"><input type="radio" formControlName="type" value="SERIE" /> Série</label>
+              </div>
+            </div>
+            <div class="champ-bloc">
+              <label for="annee">Année *</label>
+              <!-- Pas d'attributs min/max ici : c'est le validateur personnalisé anneeValideValidator qui vérifie -->
+              <input id="annee" class="champ" type="number" formControlName="annee"
+                     [class.invalide]="messageErreur(form.controls.annee)" />
+              <span class="erreur">{{ messageErreur(form.controls.annee) }}</span>
+            </div>
+            <div class="champ-bloc">
+              <label for="genre">Genre *</label>
+              <select id="genre" class="champ" formControlName="genre">
+                @for (g of genres; track g) {
+                  <option [value]="g">{{ g | libelle }}</option>
+                }
+              </select>
+            </div>
+            <!-- Champ différent selon le type : c'est le validateur de groupe dureeOuEpisodesValidator qui vérifie -->
+            @if (type() === 'FILM') {
+              <div class="champ-bloc">
+                <label for="dureeMinutes">Durée (minutes) *</label>
+                <input id="dureeMinutes" class="champ" type="number" formControlName="dureeMinutes" min="1" max="600"
+                       [class.invalide]="messageErreur(form.controls.dureeMinutes) || erreurDureeOuEpisodes()" />
+                <span class="erreur">{{ messageErreur(form.controls.dureeMinutes) ?? erreurDureeOuEpisodes() }}</span>
+              </div>
+            } @else {
+              <div class="champ-bloc">
+                <label for="nbEpisodes">Nombre d'épisodes *</label>
+                <input id="nbEpisodes" class="champ" type="number" formControlName="nbEpisodes" min="1"
+                       [class.invalide]="messageErreur(form.controls.nbEpisodes) || erreurDureeOuEpisodes()" />
+                <span class="erreur">{{ messageErreur(form.controls.nbEpisodes) ?? erreurDureeOuEpisodes() }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="champ-bloc">
+            <label for="synopsis">Synopsis *</label>
+            <textarea id="synopsis" class="champ" formControlName="synopsis" rows="5"
+                      [class.invalide]="messageErreur(form.controls.synopsis)"></textarea>
+            <div class="sous-champ">
+              <span class="erreur">{{ messageErreur(form.controls.synopsis) }}</span>
+              <span class="discret">{{ longueurSynopsis().length }} / 2000</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- ===== Équipe ===== -->
+        <fieldset>
+          <legend>Réalisation et distribution</legend>
+
+          <div class="champ-bloc">
+            <label for="realisateurId">Réalisateur ou réalisatrice *</label>
+            <select id="realisateurId" class="champ" formControlName="realisateurId" [class.invalide]="messageErreur(form.controls.realisateurId)">
+              <option [ngValue]="null" disabled>Choisir…</option>
+              @for (p of realisateurs(); track p.id) {
+                <option [ngValue]="p.id">{{ p.nom }} {{ p.prenom }}</option>
+              }
+            </select>
+            <span class="erreur">{{ messageErreur(form.controls.realisateurId) }}</span>
+          </div>
+
+          <!-- FormArray : une ligne par acteur -->
+          <span class="label">Distribution</span>
+          <div formArrayName="acteurs" class="acteurs">
+            @for (ligne of acteurs.controls; track ligne; let i = $index) {
+              <div class="ligne-acteur" [formGroupName]="i">
+                <select class="champ" formControlName="personneId" [attr.aria-label]="'Acteur ' + (i + 1)"
+                        [class.invalide]="messageErreur(ligne.controls.personneId)">
+                  <option [ngValue]="null" disabled>Choisir une personne…</option>
+                  @for (p of toutesLesPersonnes(); track p.id) {
+                    <option [ngValue]="p.id">{{ p.nom }} {{ p.prenom }}</option>
+                  }
+                </select>
+                <input class="champ" formControlName="personnage" placeholder="Personnage (facultatif)" [attr.aria-label]="'Personnage ' + (i + 1)" />
+                <button type="button" class="retirer" (click)="retirerActeur(i)" [attr.aria-label]="'Retirer la ligne ' + (i + 1)">✕</button>
+              </div>
+            } @empty {
+              <p class="discret">Aucun acteur pour l'instant.</p>
+            }
+          </div>
+          @if (acteurs.hasError('acteurEnDouble')) {
+            <span class="erreur">Un acteur ne peut apparaître qu'une fois.</span>
+          }
+          <button type="button" class="btn btn-secondaire btn-petit ajouter" (click)="ajouterActeur()">＋ Ajouter un acteur</button>
+        </fieldset>
+
+        <!-- ===== Images ===== -->
+        <fieldset>
+          <legend>Images</legend>
+          <div class="champ-bloc">
+            <label for="afficheUrl">URL de l'affiche (verticale)</label>
+            <input id="afficheUrl" class="champ" formControlName="afficheUrl" placeholder="https://image.tmdb.org/t/p/w342/…"
+                   [class.invalide]="messageErreur(form.controls.afficheUrl)" />
+            <span class="erreur">{{ messageErreur(form.controls.afficheUrl) }}</span>
+          </div>
+          <div class="champ-bloc">
+            <label for="imageFondUrl">URL de l'image de fond (horizontale)</label>
+            <input id="imageFondUrl" class="champ" formControlName="imageFondUrl" placeholder="https://image.tmdb.org/t/p/w1280/…"
+                   [class.invalide]="messageErreur(form.controls.imageFondUrl)" />
+            <span class="erreur">{{ messageErreur(form.controls.imageFondUrl) }}</span>
+          </div>
+        </fieldset>
+
+        <div class="boutons">
+          <button class="btn btn-accent" type="submit" [disabled]="envoiEnCours()">
+            {{ envoiEnCours() ? 'Enregistrement…' : modification() ? 'Enregistrer les modifications' : "Créer l'œuvre" }}
+          </button>
+          <a class="btn btn-secondaire" routerLink="/admin/oeuvres">Annuler</a>
+        </div>
+      </div>
+
+      <!-- Aperçu de l'affiche -->
+      <aside class="apercu">
+        <span class="label">Aperçu</span>
+        <div class="affiche" [style.background-image]="apercuAffiche() && !form.controls.afficheUrl.invalid ? 'url(' + apercuAffiche() + ')' : 'none'">
+          @if (!apercuAffiche() || form.controls.afficheUrl.invalid) {
+            <span>{{ form.controls.titre.value || 'Affiche' }}</span>
+          }
+        </div>
+      </aside>
+    </form>
+  }
+</div>

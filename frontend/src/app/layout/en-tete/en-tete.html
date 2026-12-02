@@ -15,6 +15,9 @@
         </a>
       </li>
     }
+    @if (auth.estAdmin()) {
+      <li><a routerLink="/admin" routerLinkActive="actif" class="lien-admin">Admin</a></li>
+    }
   </ul>
 
   <form class="droite" role="search" (submit)="$event.preventDefault(); rechercher(recherche.value)">
