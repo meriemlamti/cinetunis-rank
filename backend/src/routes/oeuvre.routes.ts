@@ -1,10 +1,11 @@
 import { Router } from "express";
 import { oeuvreController } from "../controllers/oeuvre.controller";
+import { adminSeulement, authentifie } from "../middlewares/auth";
 
 export const oeuvreRoutes = Router();
 
-// Les routes POST, PUT et DELETE seront réservées aux administrateurs
-// à l'étape « Authentification JWT et rôles » (feature/api-auth).
+// Lecture publique ; création, modification et suppression réservées aux administrateurs
+// (authentifie vérifie le token → 401, adminSeulement vérifie le rôle → 403).
 
 /**
  * @openapi
@@ -111,11 +112,12 @@ oeuvreRoutes.get("/:id", oeuvreController.obtenir);
  *   post:
  *     tags: [Œuvres]
  *     summary: Créer une œuvre
+ *     security: [{ bearerAuth: [] }]
  *     description: >
  *       Crée un film ou une série avec sa distribution.
  *       Règles : année entre 1920 et l'année en cours, durée obligatoire pour un FILM,
  *       nombre d'épisodes obligatoire pour une SERIE, réalisateur et acteurs existants.
- *       (Sera réservé au rôle ADMIN.)
+ *       Réservé au rôle ADMIN.
  *     requestBody:
  *       required: true
  *       content:
@@ -129,8 +131,12 @@ oeuvreRoutes.get("/:id", oeuvreController.obtenir);
  *             schema: { $ref: '#/components/schemas/OeuvreDetail' }
  *       400:
  *         $ref: '#/components/responses/BadRequest'
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
  */
-oeuvreRoutes.post("/", oeuvreController.creer);
+oeuvreRoutes.post("/", authentifie, adminSeulement, oeuvreController.creer);
 
 /**
  * @openapi
@@ -138,9 +144,10 @@ oeuvreRoutes.post("/", oeuvreController.creer);
  *   put:
  *     tags: [Œuvres]
  *     summary: Modifier une œuvre
+ *     security: [{ bearerAuth: [] }]
  *     description: >
  *       Remplace toutes les informations de l'œuvre, distribution comprise (les avis sont conservés).
- *       Mêmes règles que la création. (Sera réservé au rôle ADMIN.)
+ *       Mêmes règles que la création. Réservé au rôle ADMIN.
  *     parameters:
  *       - $ref: '#/components/parameters/IdOeuvre'
  *     requestBody:
@@ -156,10 +163,14 @@ oeuvreRoutes.post("/", oeuvreController.creer);
  *             schema: { $ref: '#/components/schemas/OeuvreDetail' }
  *       400:
  *         $ref: '#/components/responses/BadRequest'
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
  *         $ref: '#/components/responses/NotFound'
  */
-oeuvreRoutes.put("/:id", oeuvreController.modifier);
+oeuvreRoutes.put("/:id", authentifie, adminSeulement, oeuvreController.modifier);
 
 /**
  * @openapi
@@ -167,9 +178,10 @@ oeuvreRoutes.put("/:id", oeuvreController.modifier);
  *   delete:
  *     tags: [Œuvres]
  *     summary: Supprimer une œuvre
+ *     security: [{ bearerAuth: [] }]
  *     description: >
  *       Supprime l'œuvre ainsi que ses avis, sa distribution et sa présence dans les watchlists (suppression en cascade).
- *       (Sera réservé au rôle ADMIN.)
+ *       Réservé au rôle ADMIN.
  *     parameters:
  *       - $ref: '#/components/parameters/IdOeuvre'
  *     responses:
@@ -177,7 +189,11 @@ oeuvreRoutes.put("/:id", oeuvreController.modifier);
  *         description: Œuvre supprimée (pas de contenu)
  *       400:
  *         $ref: '#/components/responses/BadRequest'
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
  *         $ref: '#/components/responses/NotFound'
  */
-oeuvreRoutes.delete("/:id", oeuvreController.supprimer);
+oeuvreRoutes.delete("/:id", authentifie, adminSeulement, oeuvreController.supprimer);

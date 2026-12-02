@@ -1,10 +1,11 @@
 import { Router } from "express";
 import { personneController } from "../controllers/personne.controller";
+import { adminSeulement, authentifie } from "../middlewares/auth";
 
 export const personneRoutes = Router();
 
-// Les routes POST, PUT et DELETE seront réservées aux administrateurs
-// à l'étape « Authentification JWT et rôles » (feature/api-auth).
+// Lecture publique ; création, modification et suppression réservées aux administrateurs
+// (authentifie vérifie le token → 401, adminSeulement vérifie le rôle → 403).
 
 /**
  * @openapi
@@ -69,7 +70,8 @@ personneRoutes.get("/:id", personneController.obtenir);
  *   post:
  *     tags: [Personnes]
  *     summary: Créer une personne
- *     description: Ajoute un réalisateur, une actrice… (Sera réservé au rôle ADMIN.)
+ *     security: [{ bearerAuth: [] }]
+ *     description: Ajoute un réalisateur, une actrice… Réservé au rôle ADMIN.
  *     requestBody:
  *       required: true
  *       content:
@@ -83,8 +85,12 @@ personneRoutes.get("/:id", personneController.obtenir);
  *             schema: { $ref: '#/components/schemas/PersonneDetail' }
  *       400:
  *         $ref: '#/components/responses/BadRequest'
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
  */
-personneRoutes.post("/", personneController.creer);
+personneRoutes.post("/", authentifie, adminSeulement, personneController.creer);
 
 /**
  * @openapi
@@ -92,7 +98,8 @@ personneRoutes.post("/", personneController.creer);
  *   put:
  *     tags: [Personnes]
  *     summary: Modifier une personne
- *     description: Remplace toutes les informations de la personne. (Sera réservé au rôle ADMIN.)
+ *     security: [{ bearerAuth: [] }]
+ *     description: Remplace toutes les informations de la personne. Réservé au rôle ADMIN.
  *     parameters:
  *       - $ref: '#/components/parameters/IdPersonne'
  *     requestBody:
@@ -108,10 +115,14 @@ personneRoutes.post("/", personneController.creer);
  *             schema: { $ref: '#/components/schemas/PersonneDetail' }
  *       400:
  *         $ref: '#/components/responses/BadRequest'
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
  *         $ref: '#/components/responses/NotFound'
  */
-personneRoutes.put("/:id", personneController.modifier);
+personneRoutes.put("/:id", authentifie, adminSeulement, personneController.modifier);
 
 /**
  * @openapi
@@ -119,9 +130,10 @@ personneRoutes.put("/:id", personneController.modifier);
  *   delete:
  *     tags: [Personnes]
  *     summary: Supprimer une personne
+ *     security: [{ bearerAuth: [] }]
  *     description: >
  *       Supprime la personne et ses rôles d'acteur.
- *       Refusé avec 409 si elle a encore réalisé des œuvres. (Sera réservé au rôle ADMIN.)
+ *       Refusé avec 409 si elle a encore réalisé des œuvres. Réservé au rôle ADMIN.
  *     parameters:
  *       - $ref: '#/components/parameters/IdPersonne'
  *     responses:
@@ -129,9 +141,13 @@ personneRoutes.put("/:id", personneController.modifier);
  *         description: Personne supprimée (pas de contenu)
  *       400:
  *         $ref: '#/components/responses/BadRequest'
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
  *       404:
  *         $ref: '#/components/responses/NotFound'
  *       409:
  *         $ref: '#/components/responses/Conflict'
  */
-personneRoutes.delete("/:id", personneController.supprimer);
+personneRoutes.delete("/:id", authentifie, adminSeulement, personneController.supprimer);
