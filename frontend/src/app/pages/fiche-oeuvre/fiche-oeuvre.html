@@ -38,6 +38,12 @@
           Réalisation :
           <a [routerLink]="['/personnes', o.realisateur.id]">{{ o.realisateur.prenom }} {{ o.realisateur.nom }}</a>
         </p>
+        <div class="actions">
+          <button class="btn btn-accent" type="button" (click)="allerAuxAvis()">★ Noter</button>
+          <button class="btn btn-secondaire" type="button" (click)="basculerListe(o.id)" [attr.aria-pressed]="watchlist.contient(o.id)">
+            {{ watchlist.contient(o.id) ? '✓ Dans ma liste' : '＋ Ma liste' }}
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -93,7 +99,13 @@
     }
 
     <!-- Avis -->
-    <section>
+    <section id="votre-avis" class="avis-grille">
+      <!-- Formulaire d'avis : (change) est son @Output, émis après publication, modification ou suppression -->
+      <aside class="colonne-formulaire">
+        <app-formulaire-avis [oeuvreId]="o.id" (change)="avisModifies()" />
+      </aside>
+
+      <div class="colonne-avis">
       <h2>
         Avis <small>{{ o.nbAvis }}</small>
         @if (o.nbAvis > 1) {
@@ -117,6 +129,9 @@
               <span class="etoiles" [attr.aria-label]="a.note + ' sur 5'">{{ a.note | etoiles }}</span>
             </div>
             <p>{{ a.commentaire }}</p>
+            @if (auth.estAdmin() && a.utilisateur.id !== auth.utilisateur()?.id) {
+              <button type="button" class="moderer" (click)="moderer(a.id, a.utilisateur.pseudo)">Supprimer (modération)</button>
+            }
           </article>
         } @empty {
           <p class="vide">Aucun avis pour le moment.</p>
@@ -130,6 +145,7 @@
           </div>
         }
       }
+      </div>
     </section>
   </div>
 } @else {

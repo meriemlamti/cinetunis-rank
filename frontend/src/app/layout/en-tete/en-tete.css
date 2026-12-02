@@ -10,7 +10,7 @@
 .logo span { color: var(--texte); }
 
 ul { display: flex; gap: 22px; list-style: none; font-size: 15px; }
-ul a { color: var(--texte-doux); transition: color .2s; }
+ul a { color: var(--texte-doux); transition: color .2s; white-space: nowrap; }
 ul a:hover, ul a.actif { color: var(--texte); font-weight: 600; }
 
 .droite { margin-left: auto; display: flex; align-items: center; gap: 18px; }
@@ -20,12 +20,20 @@ ul a:hover, ul a.actif { color: var(--texte); font-weight: 600; }
 }
 .recherche:focus { outline: none; border-color: var(--accent); }
 
+.compteur { background: var(--rouge); color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
 .btn-connexion { background: var(--accent); color: #111; padding: 7px 16px; border-radius: var(--rayon); font-weight: 600; font-size: 14px; white-space: nowrap; }
 .compte { display: flex; align-items: center; gap: 8px; font-size: 14px; }
 .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #111; display: grid; place-items: center; font-weight: 700; }
 .compte:hover .pseudo { color: var(--accent); }
 .lien-deconnexion { background: none; border: none; color: var(--texte-doux); font-size: 13px; cursor: pointer; }
 .lien-deconnexion:hover { color: var(--texte); }
+
+@media (max-width: 1000px) {
+  .nav { gap: 20px; }
+  ul { gap: 16px; }
+  .recherche { width: 150px; }
+  .lien-deconnexion { display: none; }
+}
 
 @media (max-width: 760px) {
   .nav { gap: 16px; }

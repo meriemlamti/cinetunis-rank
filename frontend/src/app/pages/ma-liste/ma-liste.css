@@ -1,0 +1,5 @@
+.bas { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--texte-doux); }
+.bas button { background: none; border: none; color: var(--texte-doux); cursor: pointer; font-size: 12px; white-space: nowrap; }
+.bas button:hover { color: #ff8a8a; }
+.vide { grid-column: 1 / -1; padding: 40px 0; color: var(--texte-doux); }
+.vide p { margin-bottom: 18px; }

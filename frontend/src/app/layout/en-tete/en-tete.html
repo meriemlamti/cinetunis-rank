@@ -6,6 +6,15 @@
     <li><a routerLink="/catalogue" [queryParams]="{ type: 'FILM' }">Films</a></li>
     <li><a routerLink="/catalogue" [queryParams]="{ type: 'SERIE' }">Séries</a></li>
     <li><a routerLink="/classement" routerLinkActive="actif">Classement</a></li>
+    @if (auth.estConnecte()) {
+      <li>
+        <a routerLink="/ma-liste" routerLinkActive="actif">Ma liste
+          @if (watchlist.nombre()) {
+            <span class="compteur">{{ watchlist.nombre() }}</span>
+          }
+        </a>
+      </li>
+    }
   </ul>
 
   <form class="droite" role="search" (submit)="$event.preventDefault(); rechercher(recherche.value)">

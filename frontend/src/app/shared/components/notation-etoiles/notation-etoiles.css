@@ -1,0 +1,10 @@
+.etoiles { display: inline-flex; gap: 2px; border-radius: var(--rayon); }
+.etoiles:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button {
+  background: none; border: none; padding: 0 2px; line-height: 1; cursor: pointer;
+  color: #444; transition: color .15s, transform .15s;
+}
+button.on { color: var(--accent); }
+button:hover { transform: scale(1.15); }
+.desactive button { cursor: default; opacity: .5; }
+.libelle { font-size: 13px; color: var(--accent); min-height: 18px; margin-top: 2px; }

@@ -50,6 +50,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/profil/profil').then((m) => m.Profil),
   },
   {
+    path: 'ma-liste',
+    title: 'Ma liste – CinéTunis Rank',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/ma-liste/ma-liste').then((m) => m.MaListe),
+  },
+  {
     path: '**',
     title: 'Page introuvable – CinéTunis Rank',
     loadComponent: () => import('./pages/introuvable/introuvable').then((m) => m.Introuvable),

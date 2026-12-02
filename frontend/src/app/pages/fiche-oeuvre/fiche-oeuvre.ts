@@ -1,7 +1,11 @@
 import { Component, computed, effect, inject, input, numberAttribute, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/services/auth.service';
+import { AvisService } from '../../core/services/avis.service';
+import { WatchlistService } from '../../core/services/watchlist.service';
+import { FormulaireAvis } from '../../shared/components/formulaire-avis/formulaire-avis';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { valeurSure } from '../../core/resource';
 import { OeuvreService } from '../../core/services/oeuvre.service';
@@ -16,12 +20,16 @@ import { LibellePipe } from '../../shared/pipes/libelle.pipe';
  */
 @Component({
   selector: 'app-fiche-oeuvre',
-  imports: [RouterLink, DecimalPipe, DatePipe, DureePipe, EtoilesPipe, LibellePipe],
+  imports: [RouterLink, FormulaireAvis, DecimalPipe, DatePipe, DureePipe, EtoilesPipe, LibellePipe],
   templateUrl: './fiche-oeuvre.html',
   styleUrl: './fiche-oeuvre.css',
 })
 export class FicheOeuvre {
   private readonly oeuvreService = inject(OeuvreService);
+  private readonly avisService = inject(AvisService);
+  private readonly router = inject(Router);
+  protected readonly auth = inject(AuthService);
+  protected readonly watchlist = inject(WatchlistService);
 
   /** Paramètre de route :id, converti en nombre */
   readonly id = input.required({ transform: numberAttribute });
@@ -68,6 +76,32 @@ export class FicheOeuvre {
       this.id();
       this.pageAvis.set(1);
     });
+  }
+
+  /** Appelé par le formulaire d'avis (@Output change) : la note moyenne et la liste ont changé */
+  protected avisModifies(): void {
+    this.oeuvre.reload();
+    this.avis.reload();
+  }
+
+  protected allerAuxAvis(): void {
+    document.getElementById('votre-avis')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  /** Bouton « Ma liste » : ajoute ou retire l'œuvre ; non connecté → page de connexion */
+  protected basculerListe(id: number): void {
+    if (!this.auth.estConnecte()) {
+      this.router.navigate(['/connexion'], { queryParams: { retour: this.router.url } });
+      return;
+    }
+    const action = this.watchlist.contient(id) ? this.watchlist.retirer(id) : this.watchlist.ajouter(id);
+    action.subscribe();
+  }
+
+  /** BF-11 : un administrateur peut supprimer n'importe quel avis (modération) */
+  protected moderer(avisId: number, pseudo: string): void {
+    if (!confirm(`Supprimer l'avis de ${pseudo} ?`)) return;
+    this.avisService.supprimer(avisId).subscribe(() => this.avisModifies());
   }
 
   protected initiale(pseudo: string): string {
