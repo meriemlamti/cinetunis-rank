@@ -20,10 +20,13 @@ const definition = {
     version: "1.0.0",
     description:
       "API REST de CinéTunis Rank : catalogue, notes et classement des films et séries tunisiens.\n\n" +
-      "Toutes les erreurs suivent le même format (schéma `Erreur`).",
+      "Toutes les erreurs suivent le même format (schéma `Erreur`).\n\n" +
+      "**Routes protégées (🔒)** : connectez-vous avec `POST /api/auth/login`, copiez le `token`, " +
+      "cliquez sur **Authorize** et collez-le. Compte admin de test : `admin@cinetunis.test` / `Admin123!`.",
   },
   servers: [{ url: "http://localhost:5000", description: "Développement local" }],
   tags: [
+    { name: "Authentification", description: "Inscription, connexion (JWT) et profil" },
     { name: "Œuvres", description: "Films et séries : catalogue, fiche, CRUD et classement" },
     { name: "Personnes", description: "Réalisateurs, réalisatrices, acteurs et actrices" },
     { name: "Santé", description: "État de l'API" },
@@ -58,6 +61,12 @@ const definition = {
       BadRequest: reponseErreur("Données invalides", {
         status: 400, message: "Les données envoyées sont invalides.",
         errors: [{ champ: "annee", message: "L'année doit être comprise entre 1920 et 2026." }],
+      }),
+      Unauthorized: reponseErreur("Non connecté : token absent, invalide ou expiré", {
+        status: 401, message: "Vous devez être connecté (token manquant).", errors: [],
+      }),
+      Forbidden: reponseErreur("Connecté, mais sans le droit nécessaire", {
+        status: 403, message: "Action réservée aux administrateurs.", errors: [],
       }),
       NotFound: reponseErreur("Ressource introuvable", { status: 404, message: "Aucune œuvre avec l'id 999.", errors: [] }),
       Conflict: reponseErreur("Conflit avec des données existantes", {
@@ -249,6 +258,50 @@ const definition = {
           total: { type: "integer", example: 29 },
           totalPages: { type: "integer", example: 3 },
         },
+      },
+      InscriptionInput: {
+        type: "object",
+        required: ["email", "pseudo", "motDePasse"],
+        properties: {
+          email: { type: "string", format: "email", example: "lina@exemple.tn" },
+          pseudo: { type: "string", minLength: 3, maxLength: 30, description: "Lettres, chiffres, . _ -", example: "Lina.B" },
+          motDePasse: { type: "string", format: "password", minLength: 8, description: "Au moins une lettre et un chiffre", example: "Cinema2024" },
+        },
+      },
+      ConnexionInput: {
+        type: "object",
+        required: ["email", "motDePasse"],
+        properties: {
+          email: { type: "string", format: "email", example: "admin@cinetunis.test" },
+          motDePasse: { type: "string", format: "password", example: "Admin123!" },
+        },
+      },
+      Utilisateur: {
+        type: "object",
+        description: "Utilisateur sans son mot de passe",
+        properties: {
+          id: { type: "integer", example: 1 },
+          email: { type: "string", example: "admin@cinetunis.test" },
+          pseudo: { type: "string", example: "admin" },
+          role: { type: "string", enum: ["USER", "ADMIN"], example: "ADMIN" },
+          createdAt: { type: "string", format: "date-time" },
+        },
+      },
+      ReponseAuth: {
+        type: "object",
+        properties: {
+          token: { type: "string", description: "JWT à envoyer dans le header Authorization: Bearer <token>", example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…" },
+          utilisateur: { $ref: "#/components/schemas/Utilisateur" },
+        },
+      },
+      Profil: {
+        allOf: [
+          { $ref: "#/components/schemas/Utilisateur" },
+          {
+            type: "object",
+            properties: { nbAvis: { type: "integer", example: 0 }, nbWatchlist: { type: "integer", example: 0 } },
+          },
+        ],
       },
       LigneClassement: {
         type: "object",
