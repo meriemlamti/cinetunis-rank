@@ -10,6 +10,10 @@ export function messageErreur(control: AbstractControl | null): string | null {
   if (e['minlength']) return `Au moins ${e['minlength'].requiredLength} caractères.`;
   if (e['maxlength']) return `Au plus ${e['maxlength'].requiredLength} caractères.`;
   if (e['pattern']) return 'Caractères autorisés : lettres, chiffres, « . », « _ » et « - ».';
+  if (e['min']) return `La valeur minimale est ${e['min'].min}.`;
+  if (e['max']) return `La valeur maximale est ${e['max'].max}.`;
+  if (e['anneeInvalide']) return `L'année doit être comprise entre ${e['anneeInvalide'].min} et ${e['anneeInvalide'].max}.`;
+  if (e['url']) return "L'adresse doit commencer par http:// ou https://.";
   if (e['motDePasseFaible']) return 'Le mot de passe doit contenir au moins une lettre et un chiffre.';
   if (e['serveur']) return e['serveur'];
   return 'Valeur invalide.';

@@ -1,0 +1,83 @@
+<div class="page">
+  <div class="entete-admin">
+    <div>
+      <p class="sur-titre">Espace administrateur</p>
+      <h1 class="titre-page">Œuvres <small>{{ total() }}</small></h1>
+    </div>
+    <a class="btn btn-accent" routerLink="/admin/oeuvres/nouvelle">＋ Nouvelle œuvre</a>
+  </div>
+
+  @if (message()) {
+    <p class="succes" role="status">{{ message() }} <button type="button" (click)="message.set(null)" aria-label="Fermer">✕</button></p>
+  }
+  @if (erreur()) {
+    <p class="alerte" role="alert">{{ erreur() }}</p>
+  }
+
+  <div class="outils">
+    <form role="search" (submit)="$event.preventDefault(); rechercher(q.value)">
+      <input #q class="champ" type="search" placeholder="Rechercher un titre…" aria-label="Rechercher un titre" />
+    </form>
+    <select class="champ" aria-label="Type" (change)="filtrer($any($event.target).value)">
+      <option value="">Films et séries</option>
+      <option value="FILM">Films</option>
+      <option value="SERIE">Séries</option>
+    </select>
+  </div>
+
+  @if (oeuvres.error()) {
+    <p class="etat erreur">Impossible de charger les œuvres.</p>
+  } @else if (oeuvres.hasValue()) {
+    @let resultat = oeuvres.value();
+    <table [class.recharge]="oeuvres.isLoading()">
+      <thead>
+        <tr>
+          <th scope="col"><span class="sr">Affiche</span></th>
+          <th scope="col">Titre</th>
+          <th scope="col">Type</th>
+          <th scope="col">Année</th>
+          <th scope="col">Genre</th>
+          <th scope="col">Note</th>
+          <th scope="col"><span class="sr">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (o of resultat.data; track o.id) {
+          <tr>
+            <td><div class="vignette" [style.background-image]="o.afficheUrl ? 'url(' + o.afficheUrl + ')' : 'none'"></div></td>
+            <td>
+              <a class="titre" [routerLink]="['/oeuvres', o.id]">{{ o.titre }}</a>
+              <div class="discret">{{ o.realisateur.prenom }} {{ o.realisateur.nom }}</div>
+            </td>
+            <td>{{ o.type | libelle }}</td>
+            <td>{{ o.annee }}</td>
+            <td>{{ o.genre | libelle }}</td>
+            <td>
+              @if (o.noteMoyenne !== null) {
+                <span class="note-or">★ {{ o.noteMoyenne | number: '1.1-1' }}</span> <span class="discret">({{ o.nbAvis }})</span>
+              } @else {
+                <span class="discret">–</span>
+              }
+            </td>
+            <td class="actions">
+              <a class="btn btn-secondaire btn-petit" [routerLink]="['/admin/oeuvres', o.id, 'modifier']">Modifier</a>
+              <button class="btn btn-secondaire btn-petit danger" type="button" (click)="supprimer(o)">Supprimer</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="discret vide">Aucune œuvre trouvée.</td></tr>
+        }
+      </tbody>
+    </table>
+
+    @if (resultat.totalPages > 1) {
+      <nav class="pagination" aria-label="Pages">
+        <button class="btn btn-secondaire btn-petit" type="button" [disabled]="resultat.page <= 1" (click)="page.set(resultat.page - 1)">‹ Précédente</button>
+        <span>Page {{ resultat.page }} / {{ resultat.totalPages }}</span>
+        <button class="btn btn-secondaire btn-petit" type="button" [disabled]="resultat.page >= resultat.totalPages" (click)="page.set(resultat.page + 1)">Suivante ›</button>
+      </nav>
+    }
+  } @else {
+    <p class="etat chargement" aria-label="Chargement"></p>
+  }
+</div>

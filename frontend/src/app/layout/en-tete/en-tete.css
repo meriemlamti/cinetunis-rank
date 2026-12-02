@@ -20,6 +20,7 @@ ul a:hover, ul a.actif { color: var(--texte); font-weight: 600; }
 }
 .recherche:focus { outline: none; border-color: var(--accent); }
 
+ul a.lien-admin { color: var(--accent); }
 .compteur { background: var(--rouge); color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 6px; margin-left: 4px; }
 .btn-connexion { background: var(--accent); color: #111; padding: 7px 16px; border-radius: var(--rayon); font-weight: 600; font-size: 14px; white-space: nowrap; }
 .compte { display: flex; align-items: center; gap: 8px; font-size: 14px; }

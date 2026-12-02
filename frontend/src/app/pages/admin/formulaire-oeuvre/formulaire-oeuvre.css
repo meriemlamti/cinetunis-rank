@@ -1,0 +1,46 @@
+.sur-titre { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+.sur-titre a:hover { text-decoration: underline; }
+.titre-page { margin-bottom: 24px; }
+
+.grille { display: grid; grid-template-columns: minmax(0, 860px) 220px; gap: 30px; align-items: start; }
+fieldset { border: 1px solid var(--bord); border-radius: 10px; padding: 18px 22px 8px; margin-bottom: 20px; background: var(--fond-carte); }
+legend { padding: 0 8px; font-weight: 600; color: var(--accent); }
+
+.ligne { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.champ-bloc { display: flex; flex-direction: column; flex: 1 1 150px; margin-bottom: 10px; }
+.champ-bloc.large { flex: 1 1 280px; }
+label, .label { font-size: 14px; color: var(--texte-doux); margin-bottom: 6px; display: block; }
+.champ.invalide { border-color: var(--rouge); }
+textarea { resize: vertical; line-height: 1.5; }
+.erreur { color: #ff8a8a; font-size: 13px; min-height: 18px; margin-top: 3px; }
+.sous-champ { display: flex; justify-content: space-between; }
+.discret { color: var(--texte-doux); font-size: 13px; }
+
+.choix-type { display: flex; background: #111114; border: 1px solid #3a3a42; border-radius: var(--rayon); padding: 3px; }
+.choix-type label { flex: 1; text-align: center; margin: 0; padding: 6px 10px; border-radius: 4px; cursor: pointer; color: var(--texte-doux); }
+.choix-type label.actif { background: var(--accent); color: #111; font-weight: 600; }
+.choix-type input { position: absolute; opacity: 0; pointer-events: none; }
+.choix-type label:has(input:focus-visible) { outline: 2px solid var(--accent); }
+
+.acteurs { display: flex; flex-direction: column; gap: 8px; margin-bottom: 6px; }
+.ligne-acteur { display: grid; grid-template-columns: 1fr 1fr 36px; gap: 8px; }
+.retirer { background: none; border: 1px solid var(--bord); border-radius: var(--rayon); color: var(--texte-doux); cursor: pointer; }
+.retirer:hover { border-color: var(--rouge); color: #ff8a8a; }
+.ajouter { margin: 6px 0 14px; }
+
+.alerte { background: rgba(200, 16, 46, .15); border: 1px solid var(--rouge); color: #ffb3b3; padding: 10px 14px; border-radius: var(--rayon); margin-bottom: 16px; }
+.boutons { display: flex; gap: 12px; margin-bottom: 30px; }
+
+.apercu { position: sticky; top: 90px; }
+.affiche {
+  width: 100%; aspect-ratio: 2 / 3; border-radius: 8px; background: #2c2c33 center / cover;
+  display: grid; place-items: center; text-align: center; padding: 12px;
+  font-family: var(--police-titre); font-size: 20px; color: var(--texte-doux); box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+}
+
+@media (max-width: 900px) {
+  .grille { grid-template-columns: 1fr; }
+  .apercu { display: none; }
+  .ligne-acteur { grid-template-columns: 1fr 36px; }
+  .ligne-acteur input { grid-column: 1; }
+}

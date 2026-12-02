@@ -1,5 +1,13 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { CanActivateFn, CanDeactivateFn, Router } from '@angular/router';
+
+/** Une page qui sait dire si on peut la quitter (ex. formulaire avec des modifications non enregistrées) */
+export interface QuittableSansPerte {
+  peutQuitter(): boolean;
+}
+
+/** Guard canDeactivate : demande confirmation avant de quitter un formulaire modifié mais pas enregistré. */
+export const modificationsNonEnregistreesGuard: CanDeactivateFn<QuittableSansPerte> = (page) => page.peutQuitter();
 import { AuthService } from '../services/auth.service';
 
 /**
