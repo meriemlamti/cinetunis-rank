@@ -1,0 +1,30 @@
+.liste { list-style: none; max-width: 900px; display: flex; flex-direction: column; gap: 10px; }
+.recharge { opacity: .5; }
+
+.ligne {
+  display: grid; grid-template-columns: 70px 64px 1fr auto; gap: 18px; align-items: center;
+  background: var(--fond-carte); border: 1px solid var(--bord); border-radius: 10px; padding: 12px 20px 12px 10px;
+  transition: border-color .2s;
+}
+.ligne:hover { border-color: #444; }
+
+.rang { font-family: var(--police-titre); font-size: 40px; font-weight: 900; text-align: center; color: var(--fond); -webkit-text-stroke: 2px #777; }
+.podium .rang { -webkit-text-stroke: 2px var(--accent); }
+.podium { border-color: rgba(232, 176, 75, .35); }
+
+.vignette { width: 64px; aspect-ratio: 2 / 3; border-radius: 4px; background: #2c2c33 center / cover; }
+.titre { font-size: 18px; font-weight: 600; }
+.titre:hover { color: var(--accent); }
+.details { color: var(--texte-doux); font-size: 14px; margin-top: 3px; }
+
+.note { text-align: right; }
+.valeur { font-family: var(--police-titre); font-size: 28px; font-weight: bold; color: var(--accent); }
+.etoiles { color: var(--accent); letter-spacing: 1px; }
+.nb { color: var(--texte-doux); font-size: 13px; }
+
+@media (max-width: 760px) {
+  .ligne { grid-template-columns: 44px 50px 1fr; }
+  .rang { font-size: 28px; }
+  .vignette { width: 50px; }
+  .note { grid-column: 3; text-align: left; }
+}

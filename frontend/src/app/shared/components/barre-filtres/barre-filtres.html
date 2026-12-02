@@ -1,0 +1,34 @@
+<div class="barre" role="search">
+  <div class="types" role="group" aria-label="Type">
+    <button type="button" [class.actif]="!filtres().type" (click)="changer('type', '')">Tout</button>
+    @for (t of types; track t) {
+      <button type="button" [class.actif]="filtres().type === t" (click)="changer('type', t)">{{ t | libelle }}s</button>
+    }
+  </div>
+
+  <select class="champ" aria-label="Genre"(change)="changer('genre', $any($event.target).value)">
+    <option value="">Tous les genres</option>
+    @for (g of genres; track g) {
+      <option [value]="g" [selected]="filtres().genre === g">{{ g | libelle }}</option>
+    }
+  </select>
+
+  @if (complet()) {
+    <select class="champ" aria-label="Année"(change)="changer('annee', $any($event.target).value)">
+      <option value="">Toutes les années</option>
+      @for (a of annees; track a) {
+        <option [value]="a" [selected]="filtres().annee === a">{{ a }}</option>
+      }
+    </select>
+
+    <select class="champ" aria-label="Tri" (change)="changer('tri', $any($event.target).value)">
+      <option value="titre">Titre (A → Z)</option>
+      <option value="annee" [selected]="filtres().tri === 'annee'">Plus récentes d'abord</option>
+      <option value="recent" [selected]="filtres().tri === 'recent'">Ajoutées récemment</option>
+    </select>
+  }
+
+  @if (filtres().type || filtres().genre || filtres().annee) {
+    <button type="button" class="effacer" (click)="reinitialiser()">✕ Effacer les filtres</button>
+  }
+</div>

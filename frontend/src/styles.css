@@ -1,0 +1,65 @@
+/* ===== Charte graphique CinéTunis Rank (reprise des maquettes docs/maquettes) =====
+   Fond sombre, accent doré (jasmin / soleil), rouge tunisien pour les classements. */
+:root {
+  --fond: #0d0d0f;
+  --fond-carte: #1a1a1f;
+  --bord: #2a2a31;
+  --texte: #f2f2f2;
+  --texte-doux: #a8a8b3;
+  --accent: #e8b04b;
+  --rouge: #c8102e;
+  --rayon: 6px;
+  --police-titre: Georgia, 'Times New Roman', serif;
+  --police: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --marge: 4%;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { color-scheme: dark; }
+body { background: var(--fond); color: var(--texte); font-family: var(--police); overflow-x: hidden; min-height: 100vh; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* ----- Boutons ----- */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px;
+  border-radius: var(--rayon); font-size: 16px; font-weight: 600; cursor: pointer; border: none;
+  transition: opacity .2s;
+}
+.btn:hover { opacity: .85; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn-principal { background: var(--texte); color: #111; }
+.btn-accent { background: var(--accent); color: #111; }
+.btn-secondaire { background: rgba(120, 120, 130, .45); color: var(--texte); }
+.btn-petit { padding: 7px 14px; font-size: 14px; }
+
+/* ----- Pages sans grande image : on laisse la place à la barre de navigation ----- */
+.page { padding: 100px var(--marge) 60px; }
+.titre-page { font-family: var(--police-titre); font-size: clamp(30px, 4vw, 44px); margin-bottom: 8px; }
+.sous-titre { color: var(--texte-doux); margin-bottom: 28px; }
+
+/* ----- Grille de cartes (catalogue, filmographie) ----- */
+.grille-cartes {
+  display: grid; gap: 22px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+}
+
+/* ----- Champs de formulaire ----- */
+.champ {
+  background: #111114; border: 1px solid #3a3a42; border-radius: var(--rayon);
+  padding: 9px 12px; font-size: 14px; color: var(--texte);
+}
+.champ:focus { outline: none; border-color: var(--accent); }
+
+/* ----- États : chargement, vide, erreur ----- */
+.etat { padding: 60px 0; text-align: center; color: var(--texte-doux); }
+.etat.erreur { color: #ff8a8a; }
+.chargement::after {
+  content: ''; display: inline-block; width: 26px; height: 26px; border-radius: 50%;
+  border: 3px solid #333; border-top-color: var(--accent); animation: tourne .8s linear infinite;
+}
+@keyframes tourne { to { transform: rotate(360deg); } }
+
+.note-or { color: var(--accent); font-weight: 700; }
+.badge-rouge { background: var(--rouge); color: #fff; padding: 2px 8px; border-radius: 3px; font-weight: 700; font-size: 13px; }

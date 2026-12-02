@@ -1,0 +1,40 @@
+@if (donnees.isLoading()) {
+  <p class="etat chargement page" aria-label="Chargement"></p>
+} @else if (donnees.error()) {
+  <p class="etat erreur page">Impossible de charger les œuvres. Vérifiez que l'API est démarrée.</p>
+} @else if (donnees.value(); as d) {
+  @if (vedette(); as v) {
+    <header class="hero" [style.background-image]="fondVedette()" [class.sans-fond]="!v.oeuvre.imageFondUrl">
+      <div class="hero-contenu">
+        <div class="badge">N°1 DU CLASSEMENT · {{ v.oeuvre.type | libelle }}</div>
+        <h1>{{ v.oeuvre.titre }}</h1>
+        <div class="meta">
+          <span class="note-or">★ {{ v.noteMoyenne | number: '1.1-1' }}</span>
+          <span>{{ v.oeuvre.annee }}</span>
+          <span>{{ v.oeuvre.genre | libelle }}</span>
+          @if (v.oeuvre.dureeMinutes) {
+            <span>{{ v.oeuvre.dureeMinutes | duree }}</span>
+          } @else if (v.oeuvre.nbEpisodes) {
+            <span>{{ v.oeuvre.nbEpisodes }} épisodes</span>
+          }
+          <span class="badge-rouge">TOP 10</span>
+        </div>
+        <p>{{ v.oeuvre.synopsis }}</p>
+        <div class="actions">
+          <a class="btn btn-principal" [routerLink]="['/oeuvres', v.oeuvre.id]">ⓘ Voir la fiche</a>
+          <a class="btn btn-secondaire" routerLink="/classement">Voir le classement</a>
+        </div>
+      </div>
+    </header>
+  }
+
+  <div class="rangees">
+    <app-rangee-oeuvres titre="Top 10 des mieux notés" [oeuvres]="top10()" [numerotee]="true" lien="/classement" />
+    <app-rangee-oeuvres titre="Séries tunisiennes" [oeuvres]="d.series" lien="/catalogue" [lienParams]="{ type: 'SERIE' }" />
+    <app-rangee-oeuvres titre="Films tunisiens" [oeuvres]="d.films" lien="/catalogue" [lienParams]="{ type: 'FILM' }" />
+    <app-rangee-oeuvres titre="Drames" [oeuvres]="d.drames" lien="/catalogue" [lienParams]="{ genre: 'DRAME' }" />
+    @if (d.comedies.length) {
+      <app-rangee-oeuvres titre="Pour rire" [oeuvres]="d.comedies" lien="/catalogue" [lienParams]="{ genre: 'COMEDIE' }" />
+    }
+  </div>
+}

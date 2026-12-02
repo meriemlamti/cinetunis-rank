@@ -1,0 +1,20 @@
+<a class="carte" [routerLink]="['/oeuvres', oeuvre().id]" [style.background-image]="fond()" [attr.aria-label]="oeuvre().titre">
+  <span class="type">{{ oeuvre().type | libelle }}</span>
+
+  @if (!oeuvre().afficheUrl) {
+    <div class="titre-affiche">{{ oeuvre().titre }}</div>
+  }
+
+  <div class="infos">
+    <strong>{{ oeuvre().titre }}</strong>
+    <div class="ligne">
+      @if (oeuvre().noteMoyenne !== undefined) {
+        <span class="etoiles">{{ oeuvre().noteMoyenne | etoiles }}</span>
+      }
+      <span>{{ oeuvre().annee }}</span>
+    </div>
+    @if (legende()) {
+      <div class="legende">{{ legende() }}</div>
+    }
+  </div>
+</a>
