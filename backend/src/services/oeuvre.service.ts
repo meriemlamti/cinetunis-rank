@@ -4,7 +4,7 @@ import { ApiError } from "../lib/api-error";
 import type { ClassementQuery, ListeQuery, OeuvreInput } from "../schemas/oeuvre.schema";
 
 /** Champs renvoyés pour le réalisateur (jamais toute la fiche) */
-const realisateurSelect = { select: { id: true, prenom: true, nom: true, photoUrl: true } } as const;
+export const realisateurSelect ={ select: { id: true, prenom: true, nom: true, photoUrl: true } } as const;
 
 const arrondi = (n: number | null) => (n === null ? null : Math.round(n * 100) / 100);
 
@@ -28,7 +28,7 @@ function filtreOeuvres(f: Pick<ListeQuery, "type" | "genre" | "annee" | "anneeMi
  * Note moyenne et nombre d'avis de plusieurs œuvres, en UNE seule requête SQL (GROUP BY).
  * La moyenne n'est jamais stockée : elle est toujours calculée à partir des avis.
  */
-async function statistiques(oeuvreIds: number[]) {
+export async function statistiques(oeuvreIds: number[]) {
   const lignes = await prisma.avis.groupBy({
     by: ["oeuvreId"],
     where: { oeuvreId: { in: oeuvreIds } },

@@ -8,9 +8,11 @@ export const enMajuscules = (v: unknown) => (typeof v === "string" ? v.toUpperCa
 
 /** Paramètre :id dans l'URL, partagé par toutes les ressources */
 const MESSAGE_ID = "L'identifiant doit être un entier positif.";
-export const idParamsSchema = z.object({
-  id: z.coerce.number({ error: MESSAGE_ID }).int({ error: MESSAGE_ID }).positive({ error: MESSAGE_ID }),
-});
+const identifiant = z.coerce.number({ error: MESSAGE_ID }).int({ error: MESSAGE_ID }).positive({ error: MESSAGE_ID });
+export const idParamsSchema = z.object({ id: identifiant });
+
+/** Paramètre :oeuvreId de /api/watchlist/:oeuvreId */
+export const oeuvreIdParamsSchema = z.object({ oeuvreId: identifiant });
 
 /** Pagination commune aux listes */
 export const pagination = {

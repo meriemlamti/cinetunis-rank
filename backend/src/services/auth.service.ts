@@ -49,11 +49,21 @@ export const authService = {
     return reponseConnexion(utilisateur);
   },
 
-  /** GET /api/auth/me : profil de l'utilisateur connecté (BF-20) */
+  /** GET /api/auth/me : profil de l'utilisateur connecté, avec ses avis (BF-20). Sa watchlist : GET /api/watchlist. */
   async profil(id: number) {
     const utilisateur = await prisma.utilisateur.findUnique({
       where: { id },
-      select: { ...utilisateurPublic, _count: { select: { avis: true, watchlist: true } } },
+      select: {
+        ...utilisateurPublic,
+        _count: { select: { avis: true, watchlist: true } },
+        avis: {
+          orderBy: { dateCreation: "desc" },
+          select: {
+            id: true, note: true, commentaire: true, dateCreation: true,
+            oeuvre: { select: { id: true, titre: true, type: true, annee: true, afficheUrl: true } },
+          },
+        },
+      },
     });
     // Le token peut être encore valide alors que le compte a été supprimé
     if (!utilisateur) throw ApiError.nonAuthentifie("Ce compte n'existe plus.");

@@ -6,6 +6,8 @@ import { swaggerSpec } from "./docs/swagger";
 import { oeuvreRoutes } from "./routes/oeuvre.routes";
 import { personneRoutes } from "./routes/personne.routes";
 import { authRoutes } from "./routes/auth.routes";
+import { avisRoutes } from "./routes/avis.routes";
+import { watchlistRoutes } from "./routes/watchlist.routes";
 import { gestionErreurs, routeIntrouvable } from "./middlewares/erreurs";
 
 export const app = express();
@@ -50,6 +52,8 @@ app.get("/api/health", async (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/oeuvres", oeuvreRoutes);
 app.use("/api/personnes", personneRoutes);
+app.use("/api/avis", avisRoutes);
+app.use("/api/watchlist", watchlistRoutes);
 
 // ---------- Erreurs (toujours en dernier) ----------
 app.use(routeIntrouvable);

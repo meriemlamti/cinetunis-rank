@@ -29,6 +29,8 @@ const definition = {
     { name: "Authentification", description: "Inscription, connexion (JWT) et profil" },
     { name: "Œuvres", description: "Films et séries : catalogue, fiche, CRUD et classement" },
     { name: "Personnes", description: "Réalisateurs, réalisatrices, acteurs et actrices" },
+    { name: "Avis", description: "Notes et commentaires des utilisateurs (un avis par œuvre et par utilisateur)" },
+    { name: "Watchlist", description: "Œuvres que l'utilisateur connecté veut regarder" },
     { name: "Santé", description: "État de l'API" },
   ],
   components: {
@@ -43,6 +45,14 @@ const definition = {
       IdPersonne: {
         name: "id", in: "path", required: true, description: "Identifiant de la personne",
         schema: { type: "integer", minimum: 1, example: 1 },
+      },
+      IdAvis: {
+        name: "id", in: "path", required: true, description: "Identifiant de l'avis",
+        schema: { type: "integer", minimum: 1, example: 1 },
+      },
+      OeuvreIdWatchlist: {
+        name: "oeuvreId", in: "path", required: true, description: "Identifiant de l'œuvre",
+        schema: { type: "integer", minimum: 1, example: 5 },
       },
       Type: {
         name: "type", in: "query", description: "Type d'œuvre (insensible à la casse)",
@@ -299,9 +309,66 @@ const definition = {
           { $ref: "#/components/schemas/Utilisateur" },
           {
             type: "object",
-            properties: { nbAvis: { type: "integer", example: 0 }, nbWatchlist: { type: "integer", example: 0 } },
+            properties: {
+              nbAvis: { type: "integer", example: 1 },
+              nbWatchlist: { type: "integer", example: 2 },
+              avis: {
+                type: "array",
+                description: "Mes avis, les plus récents d'abord",
+                items: {
+                  type: "object",
+                  properties: {
+                    id: { type: "integer", example: 12 },
+                    note: { type: "integer", example: 5 },
+                    commentaire: { type: "string", example: "Un film bouleversant, entre documentaire et fiction." },
+                    dateCreation: { type: "string", format: "date-time" },
+                    oeuvre: { $ref: "#/components/schemas/OeuvreFilmographie" },
+                  },
+                },
+              },
+            },
           },
         ],
+      },
+      AvisInput: {
+        type: "object",
+        required: ["note", "commentaire"],
+        properties: {
+          note: { type: "integer", minimum: 1, maximum: 5, example: 5 },
+          commentaire: { type: "string", minLength: 10, maxLength: 500, example: "Un film bouleversant, entre documentaire et fiction." },
+        },
+      },
+      Avis: {
+        type: "object",
+        properties: {
+          id: { type: "integer", example: 12 },
+          note: { type: "integer", example: 5 },
+          commentaire: { type: "string", example: "Un film bouleversant, entre documentaire et fiction." },
+          dateCreation: { type: "string", format: "date-time" },
+          oeuvreId: { type: "integer", example: 1 },
+          utilisateurId: { type: "integer", example: 2 },
+          utilisateur: {
+            type: "object", description: "Auteur (pseudo seulement, jamais l'email)",
+            properties: { id: { type: "integer", example: 2 }, pseudo: { type: "string", example: "Sarra_T" } },
+          },
+        },
+      },
+      ListeAvis: {
+        type: "object",
+        properties: {
+          data: { type: "array", items: { $ref: "#/components/schemas/Avis" } },
+          page: { type: "integer", example: 1 },
+          limit: { type: "integer", example: 12 },
+          total: { type: "integer", example: 6 },
+          totalPages: { type: "integer", example: 1 },
+        },
+      },
+      ElementWatchlist: {
+        type: "object",
+        properties: {
+          dateAjout: { type: "string", format: "date-time" },
+          oeuvre: { $ref: "#/components/schemas/Oeuvre" },
+        },
       },
       LigneClassement: {
         type: "object",

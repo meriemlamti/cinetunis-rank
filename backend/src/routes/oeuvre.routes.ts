@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { oeuvreController } from "../controllers/oeuvre.controller";
+import { avisController } from "../controllers/avis.controller";
 import { adminSeulement, authentifie } from "../middlewares/auth";
 
 export const oeuvreRoutes = Router();
@@ -105,6 +106,75 @@ oeuvreRoutes.get("/classement", oeuvreController.classement);
  *         $ref: '#/components/responses/NotFound'
  */
 oeuvreRoutes.get("/:id", oeuvreController.obtenir);
+
+/**
+ * @openapi
+ * /api/oeuvres/{id}/avis:
+ *   get:
+ *     tags: [Avis]
+ *     summary: Avis d'une œuvre
+ *     description: Avis paginés, les plus récents d'abord (ou les mieux notés avec `tri=note`).
+ *     parameters:
+ *       - $ref: '#/components/parameters/IdOeuvre'
+ *       - name: tri
+ *         in: query
+ *         schema: { type: string, enum: [recent, note], default: recent }
+ *       - name: page
+ *         in: query
+ *         schema: { type: integer, minimum: 1, default: 1 }
+ *       - name: limit
+ *         in: query
+ *         schema: { type: integer, minimum: 1, maximum: 50, default: 12 }
+ *     responses:
+ *       200:
+ *         description: Page d'avis
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/ListeAvis' }
+ *       400:
+ *         $ref: '#/components/responses/BadRequest'
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ */
+oeuvreRoutes.get("/:id/avis", avisController.listerParOeuvre);
+
+/**
+ * @openapi
+ * /api/oeuvres/{id}/avis:
+ *   post:
+ *     tags: [Avis]
+ *     summary: Publier un avis
+ *     description: >
+ *       Note de 1 à 5 et commentaire de 10 à 500 caractères. L'auteur est l'utilisateur connecté.
+ *       Un seul avis par utilisateur et par œuvre (409 sinon).
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - $ref: '#/components/parameters/IdOeuvre'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { $ref: '#/components/schemas/AvisInput' }
+ *     responses:
+ *       201:
+ *         description: Avis publié. L'en-tête Location contient son URL.
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Avis' }
+ *       400:
+ *         $ref: '#/components/responses/BadRequest'
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ *       409:
+ *         description: Avis déjà donné sur cette œuvre
+ *         content:
+ *           application/json:
+ *             schema: { $ref: '#/components/schemas/Erreur' }
+ *             example: { status: 409, message: "Vous avez déjà donné votre avis sur cette œuvre (avis 12). Modifiez-le plutôt.", errors: [] }
+ */
+oeuvreRoutes.post("/:id/avis", authentifie, avisController.creer);
 
 /**
  * @openapi
