@@ -115,23 +115,25 @@ Quatre entités principales (dont trois avec CRUD complet) et deux tables de lia
 | --- | --- | --- |
 | id | entier | clé primaire, auto-incrément |
 | titre | texte | obligatoire, 2 à 150 caractères |
+| titreOriginal | texte | facultatif, 150 caractères max (titre arabe ou dialectal) |
 | type | enum FILM / SERIE | obligatoire |
 | annee | entier | obligatoire, entre 1920 et l'année en cours |
 | genre | enum DRAME, COMEDIE, HISTORIQUE, DOCUMENTAIRE, THRILLER, ROMANCE, AUTRE | obligatoire |
 | synopsis | texte | 20 à 2000 caractères |
 | dureeMinutes | entier | obligatoire si FILM |
 | nbEpisodes | entier | obligatoire si SERIE |
-| afficheUrl | texte (URL) | facultatif |
-| realisateurId | entier | clé étrangère vers Personne |
-| noteMoyenne | décimal | calculée, non saisie |
+| afficheUrl | texte (URL) | facultatif (affiche verticale des cartes) |
+| imageFondUrl | texte (URL) | facultatif (grande image horizontale de la page d'accueil et de la fiche) |
+| realisateurId | entier | clé étrangère vers Personne ; suppression du réalisateur refusée tant qu'il a des œuvres |
+| noteMoyenne | décimal | calculée à chaque requête à partir des avis (GROUP BY), jamais stockée |
 
 ### 4.2 Personne
 
 | Champ | Type | Contraintes |
 | --- | --- | --- |
 | id | entier | clé primaire |
-| nom | texte | obligatoire |
-| prenom | texte | obligatoire |
+| nom | texte | obligatoire, 80 caractères max |
+| prenom | texte | obligatoire, 80 caractères max |
 | role | enum REALISATEUR / ACTEUR / LES_DEUX | obligatoire |
 | dateNaissance | date | facultatif, dans le passé |
 | biographie | texte | facultatif, 2000 caractères max |
@@ -154,8 +156,8 @@ Quatre entités principales (dont trois avec CRUD complet) et deux tables de lia
 | --- | --- | --- |
 | id | entier | clé primaire |
 | email | texte | obligatoire, unique, format email |
-| pseudo | texte | obligatoire, unique, 3 à 30 caractères |
-| motDePasse | texte | hashé avec bcrypt, jamais renvoyé par l'API |
+| pseudo | texte | obligatoire, unique, 3 à 30 caractères (lettres, chiffres, `.` `_` `-`) |
+| motDePasse | texte | 8 caractères min. avec une lettre et un chiffre ; hashé avec bcrypt, jamais renvoyé par l'API |
 | role | enum USER / ADMIN | USER par défaut |
 
 ### 4.5 Relations
